@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#104332"><title>Maktabah Digital</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#104332;--green2:#185640;--gold:#b58a35;--cream:#faf7ea;--ink:#252820;--muted:#73766e;--line:#e7e2d3}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:26px 20px 22px;border-bottom:5px solid #d5b66b}
+header h1{margin:0;font-size:25px}header .arabic{font-size:23px;margin-bottom:7px}header p{margin:9px 0 0;color:#e9e3d3}
+main{max-width:900px;margin:auto;padding:18px 15px 50px}.hidden{display:none!important}
+button,.btn{border:0;border-radius:11px;padding:12px 16px;background:var(--green);color:white;font-weight:650;font-size:15px;cursor:pointer}
+button.secondary{background:#eee9d9;color:var(--green);border:1px solid var(--line)}button.danger{background:#a7352b}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d9d5c9;border-radius:10px;background:white;font:inherit;margin:6px 0 12px}
+textarea{min-height:95px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 2px 8px #302b1510}
+.tile{min-height:170px;display:flex;flex-direction:column;justify-content:space-between;background:white;border:1px solid var(--line);border-radius:17px;padding:18px;text-align:left;color:var(--ink)}
+.tile .emoji{font-size:35px}.tile strong{font-size:19px;color:var(--green)}.tile span{color:var(--muted);font-size:14px}
+h2{color:var(--green);font-size:22px;margin:10px 0 15px}h3{margin:5px 0 9px}.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{flex:1;min-width:130px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line)}
+.item button{padding:9px 12px}.arabicText{font-size:25px;line-height:2.1;text-align:right;direction:rtl;background:#fffdf7;padding:17px;border-radius:12px}
+label{font-weight:650;font-size:14px}.tag{display:inline-block;background:#f2ead5;color:#72551c;padding:4px 9px;border-radius:20px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><div class="arabic">مكتبة رقمية</div><h1>MAKTABAH DIGITAL</h1><p>Khazanah Keilmuan Islam · Kitab, Terjemahan, Syarah & Soal Jawab</p></header>
+<main>
+<section id="home">
+ <h2>Selamat datang</h2><p class="muted">Pilih layanan yang ingin Anda buka.</p>
+ <div class="grid">
+  <button class="tile" onclick="showPage('books')"><div class="emoji">📚</div><strong>BACA KITAB</strong><span>Kitab Arab, terjemahan, dan penjelasan dalam susunan bab dan subbab.</span></button>
+  <button class="tile" onclick="showPage('qa')"><div class="emoji">⚖️</div><strong>MATERI SOAL JAWAB</strong><span>Kajian masalah keislaman: Ibadah, Muamalah, dan Siyasah.</span></button>
+ </div>
+ <div class="card">
+  <div class="row">
+    <div>
+      <h3>Panel pengelola</h3>
+      <p class="muted">Khusus administrator Maktabah Digital.</p>
+    </div>
+    <button onclick="showPage('login')">Login Admin</button>
+  </div>
+ </div>
+</section>
+
+<section id="books" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>📚 Baca Kitab</h2><input id="bookSearch" placeholder="Cari judul kitab..." oninput="filterBooks()"><div id="bookList"></div></section>
+<section id="reader" class="hidden"><button class="secondary" onclick="showPage('books')">← Daftar kitab</button><h2 id="readerTitle">Isi Kitab</h2><div id="readerContent"></div></section>
+
+<section id="qa" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>⚖️ Materi Soal Jawab</h2><p class="muted">Pilih tema pembahasan.</p><div class="grid" id="categoryList"></div><div id="questionList"></div></section>
+<section id="answer" class="hidden"><button class="secondary" onclick="showPage('qa')">← Daftar soal jawab</button><div id="answerContent"></div></section>
+
+<section id="login" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><div class="card"><h2>Login Administrator</h2><label>Email admin</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="loginAdmin()">Masuk</button><p id="loginMsg" class="muted"></p></div></section>
+
+<section id="admin" class="hidden"><div class="row"><h2>Panel Admin</h2><button class="danger" onclick="logoutAdmin()">Keluar</button></div>
+ <p class="muted">Hanya akun yang diberi hak admin di Supabase yang dapat menyimpan perubahan.</p>
+ <nav><button onclick="adminTab('manageBooks')">Kelola Kitab</button><button onclick="adminTab('manageQA')">Kelola Soal Jawab</button></nav>
+ <div id="manageBooks">
+  <div class="card"><h3>Tambah Kitab</h3><label>Judul kitab</label><input id="newBookTitle"><label>Pengarang</label><input id="newBookAuthor"><label>Deskripsi</label><textarea id="newBookDesc"></textarea><label><input id="bookPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addBook()">Simpan kitab</button></div>
+  <div class="card"><h3>Tambah Bab, Subbab, dan Materi</h3><label>Kitab</label><select id="selBook" onchange="loadAdminChapters()"></select><label>Nama bab</label><input id="newChapter"><button class="secondary" onclick="addChapter()">Tambah bab</button><label>Bab tujuan</label><select id="selChapter"></select><label>Nama subbab</label><input id="newSubchapter"><button class="secondary" onclick="addSubchapter()">Tambah subbab</button><label>Subbab tujuan</label><select id="selSubchapter"></select><label>Judul materi</label><input id="newMaterialTitle"><label>Teks Arab</label><textarea id="newArabic" dir="rtl"></textarea><label>Terjemahan</label><textarea id="newTranslation"></textarea><label>Penjelasan / Syarah</label><textarea id="newExplanation"></textarea><label><input id="materialPublish" type="checkbox" style="width:auto"> Terbitkan materi</label><button onclick="addMaterial()">Simpan materi</button></div>
+  <div class="card"><h3>Daftar kitab</h3><div id="adminBookList"></div></div>
+ </div>
+ <div id="manageQA" class="hidden">
+  <div class="card"><h3>Tambah Soal Jawab</h3><label>Tema</label><select id="qaCat"></select><label>Pertanyaan / Permasalahan</label><textarea id="qaQuestion"></textarea><label>Jawaban hukum Islam</label><textarea id="qaAnswer"></textarea><label>Dalil Al-Qur'an dan Hadis</label><textarea id="qaDalil"></textarea><label>Pendapat ulama dari kitab klasik</label><textarea id="qaUlama"></textarea><label>Kesimpulan</label><textarea id="qaConclusion"></textarea><label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addQuestion()">Simpan Soal Jawab</button></div>
+  <div class="card"><h3>Daftar Soal Jawab</h3><div id="adminQAList"></div></div>
+ </div><p id="adminMsg" class="muted"></p>
+</section>
+</main><footer>Maktabah Digital · Semoga menjadi manfaat bagi umat</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://mgkmczzuvtxhrwyutkbt.supabase.co';
+const SUPABASE_KEY='sb_publishable_4yoqvVDuxa_wQ3V0YYg0jA_15CkEEFO';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let books=[],currentBook=null,currentChapter=null,currentSubchapter=null,categories=[],currentCategory=null;
+function showPage(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='books')loadBooks();if(id==='qa')loadCategories();if(id==='admin')loadAdmin();}
+function msg(t){document.getElementById('adminMsg').textContent=t}
+async function loadBooks(){const {data,error}=await db.from('books').select('*').eq('is_published',true).order('sort_order').order('title');if(error){document.getElementById('bookList').textContent=error.message;return}books=data||[];renderBooks(books)}
+function renderBooks(rows){document.getElementById('bookList').innerHTML=rows.length?rows.map(b=>`<div class="card"><h3>${esc(b.title)}</h3><p class="muted">${esc(b.author||'')} ${b.description?'· '+esc(b.description):''}</p><button onclick="openBook(${b.id})">Buka kitab</button></div>`).join(''):'<p class="muted">Belum ada kitab yang diterbitkan.</p>'}
+function filterBooks(){let q=document.getElementById('bookSearch').value.toLowerCase();renderBooks(books.filter(b=>(b.title+' '+(b.author||'')).toLowerCase().includes(q)))}
+
+async function openBook(id){
+  currentBook=books.find(b=>Number(b.id)===Number(id));
+  if(!currentBook)return;
+
+  showPage('reader');
+  document.getElementById('readerTitle').textContent=currentBook.title;
+
+  const box=document.getElementById('readerContent');
+  box.textContent='Memuat daftar bab...';
+
+  const {data:chs,error}=await db
+    .from('chapters')
+    .select('*')
+    .eq('book_id',id)
+    .eq('is_published',true)
+    .order('sort_order');
+
+  if(error){
+    box.textContent=error.message;
+    return;
+  }
+
+  if(!chs || !chs.length){
+    box.textContent='Belum ada bab yang diterbitkan.';
+    return;
+  }
+
+  box.innerHTML='<p class="muted">Pilih bab yang ingin dipelajari.</p>';
+
+  chs.forEach(c=>{
+    const item=document.createElement('div');
+    item.className='card';
+    const btn=document.createElement('button');
+    btn.className='secondary';
+    btn.style.width='100%';
+    btn.style.textAlign='left';
+    btn.textContent='📖 '+c.title;
+    btn.onclick=()=>openChapter(c.id);
+    item.appendChild(btn);
+    box.appendChild(item);
+  });
+}
+
+async function openChapter(id){
+  currentChapter=id;
+
+  const box=document.getElementById('readerContent');
+  box.textContent='Memuat daftar subbab...';
+
+  const {data:subs,error}=await db
+    .from('subchapters')
+    .select('*')
+    .eq('chapter_id',id)
+    .eq('is_published',true)
+    .order('sort_order');
+
+  if(error){
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML=
+    '<button class="secondary" onclick="openBook(currentBook.id)">← Kembali ke daftar Bab</button>'+
+    '<p class="muted">Pilih subbab yang ingin dibaca.</p>';
+
+  if(!subs || !subs.length){
+    box.innerHTML+='<p class="muted">Belum ada subbab yang diterbitkan.</p>';
+    return;
+  }
+
+  subs.forEach(s=>{
+    const item=document.createElement('div');
+    item.className='card';
+    const btn=document.createElement('button');
+    btn.className='secondary';
+    btn.style.width='100%';
+    btn.style.textAlign='left';
+    btn.textContent='📂 '+s.title;
+    btn.onclick=()=>openSubchapter(s.id);
+    item.appendChild(btn);
+    box.appendChild(item);
+  });
+}
+
+async function openSubchapter(id){
+  currentSubchapter=id;
+
+  const box=document.getElementById('readerContent');
+  box.textContent='Memuat daftar materi...';
+
+  const {data:mats,error}=await db
+    .from('materials')
+    .select('*')
+    .eq('subchapter_id',id)
+    .eq('is_published',true)
+    .order('sort_order');
+
+  if(error){
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML=
+    '<button class="secondary" onclick="openChapter(currentChapter)">← Kembali ke daftar Subbab</button>'+
+    '<p class="muted">Pilih materi yang ingin dibaca.</p>';
+
+  if(!mats || !mats.length){
+    box.innerHTML+='<p class="muted">Belum ada materi yang diterbitkan.</p>';
+    return;
+  }
+
+  mats.forEach(m=>{
+    const item=document.createElement('div');
+    item.className='card';
+    const btn=document.createElement('button');
+    btn.className='secondary';
+    btn.style.width='100%';
+    btn.style.textAlign='left';
+    btn.textContent='📄 '+m.title;
+    btn.onclick=()=>openMaterial(m.id);
+    item.appendChild(btn);
+    box.appendChild(item);
+  });
+}
+
+async function openMaterial(id){
+  const box=document.getElementById('readerContent');
+  box.textContent='Memuat materi...';
+
+  const {data:m,error}=await db
+    .from('materials')
+    .select('*')
+    .eq('id',id)
+    .eq('is_published',true)
+    .single();
+
+  if(error){
+    box.textContent=error.message;
+    return;
+  }
+
+  box.innerHTML=
+    '<button class="secondary" onclick="openSubchapter(currentSubchapter)">← Kembali ke daftar Materi</button>'+
+    '<div class="card">'+
+    '<h3>'+esc(m.title)+'</h3>'+
+    (m.arabic_text?'<div class="arabicText">'+esc(m.arabic_text)+'</div>':'')+
+    (m.translation?'<h3>Terjemahan</h3><p>'+esc(m.translation).replace(/\n/g,'<br>')+'</p>':'')+
+    (m.explanation?'<h3>Penjelasan / Syarah</h3><p>'+esc(m.explanation).replace(/\n/g,'<br>')+'</p>':'')+
+    '</div>';
+}
+
+async function loadCategories(){let {data,error}=await db.from('qa_categories').select('*').order('sort_order');let el=document.getElementById('categoryList');if(error){el.textContent=error.message;return}categories=data||[];el.innerHTML=categories.map(c=>`<button class="tile" onclick="openCategory(${c.id})"><div class="emoji">${c.slug==='ibadah'?'🕌':c.slug==='muamalah'?'🤝':'🏛️'}</div><strong>${esc(c.name.toUpperCase())}</strong><span>${esc(c.description||'Lihat pembahasan')}</span></button>`).join('')}
+async function openCategory(id){currentCategory=id;let c=categories.find(x=>x.id===id);document.getElementById('questionList').innerHTML='<h3>'+esc(c.name)+'</h3><div id="qrows">Memuat...</div>';let {data,error}=await db.from('qa_questions').select('id,question,created_at').eq('category_id',id).eq('is_published',true).order('created_at',{ascending:false});let el=document.getElementById('qrows');el.innerHTML=error?error.message:(data.length?data.map(q=>`<div class="item"><b>${esc(q.question)}</b><button onclick="openAnswer(${q.id})">Baca</button></div>`).join(''):'<p class="muted">Belum ada pembahasan yang diterbitkan.</p>')}
+async function openAnswer(id){let {data:q,error}=await db.from('qa_questions').select('*').eq('id',id).single();if(error)return alert(error.message);let {data:r}=await db.from('qa_references').select('*').eq('question_id',id);document.getElementById('answerContent').innerHTML='<h2>'+esc(q.question)+'</h2>'+section('Jawaban hukum Islam',q.answer)+section("Dalil Al-Qur'an dan Hadis",q.quran_hadith)+section('Pendapat ulama dari kitab klasik',q.scholarly_views)+section('Kesimpulan',q.conclusion)+'<h3>Referensi kitab</h3>'+(r||[]).map(x=>'<div class="card"><b>'+esc(x.book_title)+'</b><p>'+esc(x.author||'')+' · Jilid '+esc(x.volume||'-')+' · Halaman '+esc(x.page||'-')+'</p><p>'+esc(x.quotation||'')+'</p></div>').join('');showPage('answer')}
+function section(t,v){return v?'<div class="card"><h3>'+t+'</h3><p>'+esc(v).replace(/\n/g,'<br>')+'</p></div>':''}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loginAdmin(){
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const { error: loginError } =
+    await db.auth.signInWithPassword({ email, password });
+
+  if(loginError){
+    document.getElementById('loginMsg').textContent =
+      'Login gagal: ' + loginError.message;
+    return;
+  }
+
+  const { data: adminStatus, error: adminError } =
+    await db.rpc('is_admin');
+
+  if(adminError){
+    await db.auth.signOut();
+    document.getElementById('loginMsg').textContent =
+      'Pemeriksaan admin gagal: ' + adminError.message;
+    return;
+  }
+
+  if(adminStatus !== true){
+    await db.auth.signOut();
+    document.getElementById('loginMsg').textContent =
+      'Akun belum memiliki hak administrator.';
+    return;
+  }
+
+  document.getElementById('loginMsg').textContent = '';
+  showPage('admin');
+}
+async function logoutAdmin(){await db.auth.signOut();showPage('home')}
+function adminTab(id){document.getElementById('manageBooks').classList.toggle('hidden',id!=='manageBooks');document.getElementById('manageQA').classList.toggle('hidden',id!=='manageQA')}
+async function loadAdmin(){let {data,error}=await db.from('books').select('*').order('title');if(error){msg(error.message);return}books=data||[];let opts=books.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('');document.getElementById('selBook').innerHTML=opts;document.getElementById('adminBookList').innerHTML=books.map(b=>`<div class="item"><span>${esc(b.title)} ${b.is_published?'🟢':'⚪'}</span><button class="danger" onclick="deleteBook(${b.id})">Hapus</button></div>`).join('')||'Belum ada kitab';let {data:cats}=await db.from('qa_categories').select('*').order('sort_order');categories=cats||[];document.getElementById('qaCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');let {data:qs}=await db.from('qa_questions').select('id,question,is_published').order('created_at',{ascending:false});document.getElementById('adminQAList').innerHTML=(qs||[]).map(q=>`<div class="item"><span>${esc(q.question)} ${q.is_published?'🟢':'⚪'}</span><button class="danger" onclick="deleteQuestion(${q.id})">Hapus</button></div>`).join('')||'Belum ada soal jawab';await loadAdminChapters()}
+async function loadAdminChapters(){let bid=Number(document.getElementById('selBook').value);if(!bid)return;let {data}=await db.from('chapters').select('*').eq('book_id',bid).order('sort_order');document.getElementById('selChapter').innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');await loadAdminSubchapters()}
+async function loadAdminSubchapters(){let cid=Number(document.getElementById('selChapter').value);let {data}=await db.from('subchapters').select('*').eq('chapter_id',cid).order('sort_order');document.getElementById('selSubchapter').innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}
+async function addBook(){let {error}=await db.from('books').insert({title:val('newBookTitle'),author:val('newBookAuthor'),description:val('newBookDesc'),is_published:checked('bookPublish')});msg(error?error.message:'Kitab tersimpan.');if(!error)loadAdmin()}
+async function addChapter(){let {error}=await db.from('chapters').insert({book_id:Number(val('selBook')),title:val('newChapter'),is_published:true});msg(error?error.message:'Bab tersimpan.');if(!error){document.getElementById('newChapter').value='';loadAdminChapters()}}
+async function addSubchapter(){let {error}=await db.from('subchapters').insert({chapter_id:Number(val('selChapter')),title:val('newSubchapter'),is_published:true});msg(error?error.message:'Subbab tersimpan.');if(!error){document.getElementById('newSubchapter').value='';loadAdminSubchapters()}}
+async function addMaterial(){let {error}=await db.from('materials').insert({subchapter_id:Number(val('selSubchapter')),title:val('newMaterialTitle'),arabic_text:val('newArabic'),translation:val('newTranslation'),explanation:val('newExplanation'),is_published:checked('materialPublish')});msg(error?error.message:'Materi tersimpan.')}
+async function addQuestion(){let {error}=await db.from('qa_questions').insert({category_id:Number(val('qaCat')),question:val('qaQuestion'),answer:val('qaAnswer'),quran_hadith:val('qaDalil'),scholarly_views:val('qaUlama'),conclusion:val('qaConclusion'),is_published:checked('qaPublish')});msg(error?error.message:'Soal jawab tersimpan.');if(!error)loadAdmin()}
+async function deleteBook(id){if(!confirm('Hapus kitab beserta bab, subbab, dan materinya?'))return;let {error}=await db.from('books').delete().eq('id',id);msg(error?error.message:'Kitab dan seluruh isinya dihapus.');loadAdmin()}
+async function deleteQuestion(id){if(!confirm('Hapus soal jawab ini?'))return;let {error}=await db.from('qa_questions').delete().eq('id',id);msg(error?error.message:'Soal jawab dihapus.');loadAdmin()}
+function val(id){return document.getElementById(id).value.trim()}function checked(id){return document.getElementById(id).checked}
+db.auth.getSession().then(async({data})=>{if(data.session){let {data:ok}=await db.rpc('is_admin');if(ok===true)showPage('admin')}});
+</script></body></html>
