@@ -397,7 +397,44 @@ async function loadAdminChapters(){
 
   await loadAdminSubchapters();
 }
-async function loadAdminSubchapters(){let cid=Number(document.getElementById('selChapter').value);let {data}=await db.from('subchapters').select('*').eq('chapter_id',cid).order('sort_order');document.getElementById('selSubchapter').innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}
+async function loadAdminSubchapters(){
+  let cid=Number(document.getElementById('selChapter').value);
+
+  if(!cid){
+    document.getElementById('selSubchapter').innerHTML='';
+    document.getElementById('adminSubchapterList').innerHTML='Belum ada subbab';
+    document.getElementById('adminMaterialList').innerHTML='';
+    return;
+  }
+
+  let {data,error}=await db.from('subchapters')
+    .select('*')
+    .eq('chapter_id',cid)
+    .order('sort_order');
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  let subs=data||[];
+
+  document.getElementById('selSubchapter').innerHTML=
+    subs.map(x=>
+      `<option value="${x.id}">${esc(x.title)}</option>`
+    ).join('');
+
+  document.getElementById('adminSubchapterList').innerHTML=
+    subs.map(x=>`
+      <div class="item">
+        <span>${esc(x.title)}</span>
+        <button onclick="editSubchapter(${x.id})">Edit</button>
+        <button class="danger" onclick="deleteSubchapter(${x.id})">Hapus</button>
+      </div>
+    `).join('')||'Belum ada subbab';
+
+  await loadAdminMaterials();
+}
 async function addBook(){let {error}=await db.from('books').insert({title:val('newBookTitle'),author:val('newBookAuthor'),description:val('newBookDesc'),is_published:checked('bookPublish')});msg(error?error.message:'Kitab tersimpan.');if(!error)loadAdmin()}async function editBook(id){
   let {data:b,error}=await db.from('books')
     .select('*').eq('id',id).single();
