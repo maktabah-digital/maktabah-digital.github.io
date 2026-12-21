@@ -126,7 +126,18 @@ Terbitkan materi
  </div>
  <div id="manageQA" class="hidden">
   <div class="card"><h3>Tambah Soal Jawab</h3><label>Tema</label><select id="qaCat"></select><label>Judul Soal Jawab</label>
-<input id="qaTitle" placeholder="Contoh: Hukum Berjualan Makanan Saat Ramadan"><label>Pertanyaan / Permasalahan</label><textarea id="qaQuestion"></textarea><label>Jawaban hukum Islam</label><textarea id="qaAnswer"></textarea><label>Dalil Al-Qur'an dan Hadis</label><textarea id="qaDalil"></textarea><label>Pendapat ulama dari kitab klasik</label><textarea id="qaUlama"></textarea><label>Kesimpulan</label><textarea id="qaConclusion"></textarea><label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addQuestion()">Simpan Soal Jawab</button></div>
+<input id="qaTitle" placeholder="Contoh: Hukum Berjualan Makanan Saat Ramadan"><label>Pertanyaan / Permasalahan</label><textarea id="qaQuestion"></textarea><label>Jawaban hukum Islam</label><textarea id="qaAnswer"></textarea><label>Dalil Al-Qur'an dan Hadis</label><textarea id="qaDalil"></textarea><label>Pendapat ulama dari kitab klasik</label><textarea id="qaUlama"></textarea>
+<label>Kesimpulan</label>
+<textarea id="qaConclusion"></textarea>
+
+<label>Sumber Referensi Kitab / Buku</label>
+<textarea id="qaReferences" placeholder="Contoh:
+1. Kitab Fathul Mu'in, Juz 2, halaman 45.
+2. Kitab I'anatut Thalibin, Juz 2, halaman 46.
+3. Kitab Al-Majmu', Juz 4, halaman 120."></textarea>
+
+<label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label>
+<button onclick="addQuestion()">Simpan Soal Jawab</button></div>
   <div class="card"><h3>Daftar Soal Jawab</h3><div id="adminQAList"></div></div>
  </div><p id="adminMsg" class="muted"></p>
 </section>
@@ -338,6 +349,7 @@ function backToCategories(){
   currentCategory=null;
 }
  
+
 async function openAnswer(id){
   let {data:q,error}=await db.from('qa_questions')
     .select('*')
@@ -360,7 +372,14 @@ async function openAnswer(id){
     section("Dalil Al-Qur'an dan Hadis",q.quran_hadith)+
     section('Pendapat ulama dari kitab klasik',q.scholarly_views)+
     section('Kesimpulan',q.conclusion)+
-    '<h3>Referensi kitab</h3>'+
+
+    (q.source_references
+      ? '<h3>Sumber Referensi</h3>'+
+        '<div class="card"><p>'+
+        esc(q.source_references).replace(/\n/g,'<br>')+
+        '</p></div>'
+      : '')+
+
     (r||[]).map(x=>
       '<div class="card"><b>'+esc(x.book_title)+'</b>'+
       '<p>'+esc(x.author||'')+' · Jilid '+esc(x.volume||'-')+
@@ -370,6 +389,7 @@ async function openAnswer(id){
 
   showPage('answer');
 }
+
 
 
 async function shareAnswer(){
@@ -820,6 +840,7 @@ async function addMaterial(){
 }
 
 
+
 async function addQuestion(){
   const title = val('qaTitle');
 
@@ -836,6 +857,7 @@ async function addQuestion(){
     quran_hadith:val('qaDalil'),
     scholarly_views:val('qaUlama'),
     conclusion:val('qaConclusion'),
+    source_references:val('qaReferences'),
     is_published:checked('qaPublish')
   });
 
@@ -848,7 +870,9 @@ async function addQuestion(){
   loadAdmin();
 }
 
+
 async function deleteBook(id){if(!confirm('Hapus kitab beserta bab, subbab, dan materinya?'))return;let {error}=await db.from('books').delete().eq('id',id);msg(error?error.message:'Kitab dan seluruh isinya dihapus.');loadAdmin()}
+
 
 async function editQuestion(id){
   let {data:q,error}=await db.from('qa_questions')
@@ -879,6 +903,12 @@ async function editQuestion(id){
   let conclusion=prompt('Kesimpulan:',q.conclusion||'');
   if(conclusion===null)return;
 
+  let references=prompt(
+    'Sumber Referensi Kitab / Buku:',
+    q.source_references||''
+  );
+  if(references===null)return;
+
   if(!title.trim()){
     alert('Judul tidak boleh kosong');
     return;
@@ -891,7 +921,8 @@ async function editQuestion(id){
       answer:answer.trim(),
       quran_hadith:dalil.trim(),
       scholarly_views:ulama.trim(),
-      conclusion:conclusion.trim()
+      conclusion:conclusion.trim(),
+      source_references:references.trim()
     })
     .eq('id',id);
 
@@ -903,6 +934,7 @@ async function editQuestion(id){
   alert('Soal Jawab berhasil diperbarui');
   await loadAdmin();
 }
+
 async function deleteQuestion(id){if(!confirm('Hapus soal jawab ini?'))return;let {error}=await db.from('qa_questions').delete().eq('id',id);msg(error?error.message:'Soal jawab dihapus.');loadAdmin()}
 function val(id){return document.getElementById(id).value.trim()}function checked(id){return document.getElementById(id).checked}
 
