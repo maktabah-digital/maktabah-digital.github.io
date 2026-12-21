@@ -341,41 +341,44 @@ async function openAnswer(id){
   showPage('answer');
 }
 
+
 async function shareAnswer(){
   const q=window.currentAnswerShare;
   if(!q)return alert('Materi tidak ditemukan');
 
+  const title=q.title||q.question||'Materi Soal Jawab';
+  const url=window.location.origin+
+    window.location.pathname+'?qa='+q.id;
+
   const text=
-    (q.title||'Materi Soal Jawab')+'\n\n'+
-    'PERTANYAAN:\n'+(q.question||'')+'\n\n'+
-    'JAWABAN HUKUM ISLAM:\n'+(q.answer||'')+'\n\n'+
-    'DALIL AL-QURAN DAN HADIS:\n'+(q.quran_hadith||'')+'\n\n'+
-    'PENDAPAT ULAMA:\n'+(q.scholarly_views||'')+'\n\n'+
-    'KESIMPULAN:\n'+(q.conclusion||'')+'\n\n'+
-    'Dibagikan dari MAKTABAH DIGITAL';
+    title+'\n\n'+
+    'Baca materi lengkap di MAKTABAH DIGITAL:\n'+
+    url;
 
   if(navigator.share){
     try{
       await navigator.share({
-        title:q.title||'Materi Soal Jawab',
-        text:text
+        title:title,
+        text:text,
+        url:url
       });
     }catch(e){
       if(e.name!=='AbortError'){
-        alert('Gagal membagikan materi: '+e.message);
+        alert('Gagal membagikan link: '+e.message);
       }
     }
   }else if(navigator.clipboard){
     try{
       await navigator.clipboard.writeText(text);
-      alert('Materi berhasil disalin. Silakan tempel di WhatsApp.');
+      alert('Judul dan link materi berhasil disalin.');
     }catch(e){
-      prompt('Salin materi berikut:',text);
+      prompt('Salin link materi berikut:',text);
     }
   }else{
-    prompt('Salin materi berikut:',text);
+    prompt('Salin link materi berikut:',text);
   }
 }
+
 
 function section(t,v){return v?'<div class="card"><h3>'+t+'</h3><p>'+esc(v).replace(/\n/g,'<br>')+'</p></div>':''}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -872,5 +875,18 @@ async function editQuestion(id){
 }
 async function deleteQuestion(id){if(!confirm('Hapus soal jawab ini?'))return;let {error}=await db.from('qa_questions').delete().eq('id',id);msg(error?error.message:'Soal jawab dihapus.');loadAdmin()}
 function val(id){return document.getElementById(id).value.trim()}function checked(id){return document.getElementById(id).checked}
-db.auth.getSession().then(async({data})=>{if(data.session){let {data:ok}=await db.rpc('is_admin');if(ok===true)showPage('admin')}});
+
+db.auth.getSession().then(async({data})=>{
+  if(data.session){
+    let {data:ok}=await db.rpc('is_admin');
+    if(ok===true)showPage('admin');
+  }
+
+  const sharedId=new URLSearchParams(window.location.search).get('qa');
+
+  if(sharedId){
+    await openAnswer(sharedId);
+  }
+});
+ 
 </script></body></html>
