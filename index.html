@@ -48,7 +48,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <section id="books" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>📚 Baca Kitab</h2><input id="bookSearch" placeholder="Cari judul kitab..." oninput="filterBooks()"><div id="bookList"></div></section>
 <section id="reader" class="hidden"><button class="secondary" onclick="showPage('books')">← Daftar kitab</button><h2 id="readerTitle">Isi Kitab</h2><div id="readerContent"></div></section>
 
-<section id="qa" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>⚖️ Materi Soal Jawab</h2><p class="muted">Pilih tema pembahasan.</p><div class="grid" id="categoryList"></div><div id="questionList"></div></section>
+
+<section id="qa" class="hidden">
+  <button class="secondary" onclick="showPage('home')">← Beranda</button>
+
+  <h2>⚖️ Materi Soal Jawab</h2>
+
+  <div id="categoryArea">
+    <p class="muted">Pilih tema pembahasan.</p>
+    <div class="grid" id="categoryList"></div>
+  </div>
+
+  <div id="questionArea" class="hidden">
+    <button class="secondary" onclick="backToCategories()">
+      ← Kembali ke Kategori
+    </button>
+    <div id="questionList"></div>
+  </div>
+</section>
+ 
 <section id="answer" class="hidden"><button class="secondary" onclick="showPage('qa')">← Daftar soal jawab</button><div id="answerContent"></div></section>
 
 <section id="login" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><div class="card"><h2>Login Administrator</h2><label>Email admin</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="loginAdmin()">Masuk</button><p id="loginMsg" class="muted"></p></div></section>
@@ -278,10 +296,15 @@ async function openMaterial(id){
 
 async function loadCategories(){let {data,error}=await db.from('qa_categories').select('*').order('sort_order');let el=document.getElementById('categoryList');if(error){el.textContent=error.message;return}categories=data||[];el.innerHTML=categories.map(c=>`<button class="tile" onclick="openCategory(${c.id})"><div class="emoji">${c.slug==='ibadah'?'🕌':c.slug==='muamalah'?'🤝':'🏛️'}</div><strong>${esc(c.name.toUpperCase())}</strong><span>${esc(c.description||'Lihat pembahasan')}</span></button>`).join('')}
 
+
 async function openCategory(id){
   currentCategory=id;
 
   let c=categories.find(x=>x.id===id);
+  if(!c)return;
+
+  document.getElementById('categoryArea').classList.add('hidden');
+  document.getElementById('questionArea').classList.remove('hidden');
 
   document.getElementById('questionList').innerHTML=
     '<h3>'+esc(c.name)+'</h3>'+
@@ -308,6 +331,13 @@ async function openCategory(id){
 }
 
 
+
+function backToCategories(){
+  document.getElementById('questionArea').classList.add('hidden');
+  document.getElementById('categoryArea').classList.remove('hidden');
+  currentCategory=null;
+}
+ 
 async function openAnswer(id){
   let {data:q,error}=await db.from('qa_questions')
     .select('*')
