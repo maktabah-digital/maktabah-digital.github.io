@@ -435,6 +435,183 @@ async function loadAdminSubchapters(){
 
   await loadAdminMaterials();
 }
+
+
+async function editChapter(id){
+  let {data,error}=await db.from('chapters')
+    .select('*').eq('id',id).single();
+
+  if(error || !data){
+    alert('Data bab gagal dibuka');
+    return;
+  }
+
+  let title=prompt('Nama bab:',data.title||'');
+  if(title===null)return;
+
+  if(!title.trim()){
+    alert('Nama bab tidak boleh kosong');
+    return;
+  }
+
+  let {error:updateError}=await db.from('chapters')
+    .update({title:title.trim()}).eq('id',id);
+
+  if(updateError){
+    alert(updateError.message);
+    return;
+  }
+
+  alert('Bab berhasil diperbarui');
+  await loadAdminChapters();
+}
+
+async function deleteChapter(id){
+  if(!confirm('Hapus bab ini beserta subbab dan materinya?'))return;
+
+  let {error}=await db.from('chapters')
+    .delete().eq('id',id);
+
+  if(error){
+    alert('Gagal menghapus: '+error.message);
+    return;
+  }
+
+  alert('Bab berhasil dihapus');
+  await loadAdminChapters();
+}
+
+async function editSubchapter(id){
+  let {data,error}=await db.from('subchapters')
+    .select('*').eq('id',id).single();
+
+  if(error || !data){
+    alert('Data subbab gagal dibuka');
+    return;
+  }
+
+  let title=prompt('Nama subbab:',data.title||'');
+  if(title===null)return;
+
+  if(!title.trim()){
+    alert('Nama subbab tidak boleh kosong');
+    return;
+  }
+
+  let {error:updateError}=await db.from('subchapters')
+    .update({title:title.trim()}).eq('id',id);
+
+  if(updateError){
+    alert(updateError.message);
+    return;
+  }
+
+  alert('Subbab berhasil diperbarui');
+  await loadAdminSubchapters();
+}
+
+async function deleteSubchapter(id){
+  if(!confirm('Hapus subbab ini beserta materinya?'))return;
+
+  let {error}=await db.from('subchapters')
+    .delete().eq('id',id);
+
+  if(error){
+    alert('Gagal menghapus: '+error.message);
+    return;
+  }
+
+  alert('Subbab berhasil dihapus');
+  await loadAdminSubchapters();
+}
+
+async function loadAdminMaterials(){
+  let sid=Number(document.getElementById('selSubchapter').value);
+
+  if(!sid){
+    document.getElementById('adminMaterialList').innerHTML='Belum ada materi';
+    return;
+  }
+
+  let {data,error}=await db.from('materials')
+    .select('*')
+    .eq('subchapter_id',sid)
+    .order('id');
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById('adminMaterialList').innerHTML=
+    (data||[]).map(m=>`
+      <div class="item">
+        <span>${esc(m.title)}</span>
+        <button onclick="editMaterial(${m.id})">Edit</button>
+        <button class="danger" onclick="deleteMaterial(${m.id})">Hapus</button>
+      </div>
+    `).join('')||'Belum ada materi';
+}
+
+async function editMaterial(id){
+  let {data:m,error}=await db.from('materials')
+    .select('*').eq('id',id).single();
+
+  if(error || !m){
+    alert('Data materi gagal dibuka');
+    return;
+  }
+
+  let title=prompt('Judul materi:',m.title||'');
+  if(title===null)return;
+
+  let arabic=prompt('Teks Arab:',m.arabic_text||'');
+  if(arabic===null)return;
+
+  let translation=prompt('Terjemahan:',m.translation||'');
+  if(translation===null)return;
+
+  let explanation=prompt('Penjelasan / Syarah:',m.explanation||'');
+  if(explanation===null)return;
+
+  if(!title.trim()){
+    alert('Judul materi tidak boleh kosong');
+    return;
+  }
+
+  let {error:updateError}=await db.from('materials')
+    .update({
+      title:title.trim(),
+      arabic_text:arabic,
+      translation:translation,
+      explanation:explanation
+    })
+    .eq('id',id);
+
+  if(updateError){
+    alert('Gagal mengedit: '+updateError.message);
+    return;
+  }
+
+  alert('Materi berhasil diperbarui');
+  await loadAdminMaterials();
+}
+
+async function deleteMaterial(id){
+  if(!confirm('Yakin ingin menghapus materi ini?'))return;
+
+  let {error}=await db.from('materials')
+    .delete().eq('id',id);
+
+  if(error){
+    alert('Gagal menghapus: '+error.message);
+    return;
+  }
+
+  alert('Materi berhasil dihapus');
+  await loadAdminMaterials();
+}
+
 async function addBook(){let {error}=await db.from('books').insert({title:val('newBookTitle'),author:val('newBookAuthor'),description:val('newBookDesc'),is_published:checked('bookPublish')});msg(error?error.message:'Kitab tersimpan.');if(!error)loadAdmin()}async function editBook(id){
   let {data:b,error}=await db.from('books')
     .select('*').eq('id',id).single();
@@ -476,7 +653,32 @@ async function addBook(){let {error}=await db.from('books').insert({title:val('n
 }
 async function addChapter(){let {error}=await db.from('chapters').insert({book_id:Number(val('selBook')),title:val('newChapter'),is_published:true});msg(error?error.message:'Bab tersimpan.');if(!error){document.getElementById('newChapter').value='';loadAdminChapters()}}
 async function addSubchapter(){let {error}=await db.from('subchapters').insert({chapter_id:Number(val('selChapter')),title:val('newSubchapter'),is_published:true});msg(error?error.message:'Subbab tersimpan.');if(!error){document.getElementById('newSubchapter').value='';loadAdminSubchapters()}}
-async function addMaterial(){let {error}=await db.from('materials').insert({subchapter_id:Number(val('selSubchapter')),title:val('newMaterialTitle'),arabic_text:val('newArabic'),translation:val('newTranslation'),explanation:val('newExplanation'),is_published:checked('materialPublish')});msg(error?error.message:'Materi tersimpan.')}
+
+async function addMaterial(){
+  let {error}=await db.from('materials').insert({
+    subchapter_id:Number(val('selSubchapter')),
+    title:val('newMaterialTitle'),
+    arabic_text:val('newArabic'),
+    translation:val('newTranslation'),
+    explanation:val('newExplanation'),
+    is_published:checked('materialPublish')
+  });
+
+  if(error){
+    msg(error.message);
+    return;
+  }
+
+  msg('Materi berhasil disimpan.');
+
+  document.getElementById('newMaterialTitle').value='';
+  document.getElementById('newArabic').value='';
+  document.getElementById('newTranslation').value='';
+  document.getElementById('newExplanation').value='';
+
+  await loadAdminMaterials();
+}
+
 async function addQuestion(){let {error}=await db.from('qa_questions').insert({category_id:Number(val('qaCat')),question:val('qaQuestion'),answer:val('qaAnswer'),quran_hadith:val('qaDalil'),scholarly_views:val('qaUlama'),conclusion:val('qaConclusion'),is_published:checked('qaPublish')});msg(error?error.message:'Soal jawab tersimpan.');if(!error)loadAdmin()}
 async function deleteBook(id){if(!confirm('Hapus kitab beserta bab, subbab, dan materinya?'))return;let {error}=await db.from('books').delete().eq('id',id);msg(error?error.message:'Kitab dan seluruh isinya dihapus.');loadAdmin()}
 async function deleteQuestion(id){if(!confirm('Hapus soal jawab ini?'))return;let {error}=await db.from('qa_questions').delete().eq('id',id);msg(error?error.message:'Soal jawab dihapus.');loadAdmin()}
