@@ -107,7 +107,8 @@ Terbitkan materi
   <div class="card"><h3>Daftar kitab</h3><div id="adminBookList"></div></div>
  </div>
  <div id="manageQA" class="hidden">
-  <div class="card"><h3>Tambah Soal Jawab</h3><label>Tema</label><select id="qaCat"></select><label>Pertanyaan / Permasalahan</label><textarea id="qaQuestion"></textarea><label>Jawaban hukum Islam</label><textarea id="qaAnswer"></textarea><label>Dalil Al-Qur'an dan Hadis</label><textarea id="qaDalil"></textarea><label>Pendapat ulama dari kitab klasik</label><textarea id="qaUlama"></textarea><label>Kesimpulan</label><textarea id="qaConclusion"></textarea><label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addQuestion()">Simpan Soal Jawab</button></div>
+  <div class="card"><h3>Tambah Soal Jawab</h3><label>Tema</label><select id="qaCat"></select><label>Judul Soal Jawab</label>
+<input id="qaTitle" placeholder="Contoh: Hukum Berjualan Makanan Saat Ramadan"><label>Pertanyaan / Permasalahan</label><textarea id="qaQuestion"></textarea><label>Jawaban hukum Islam</label><textarea id="qaAnswer"></textarea><label>Dalil Al-Qur'an dan Hadis</label><textarea id="qaDalil"></textarea><label>Pendapat ulama dari kitab klasik</label><textarea id="qaUlama"></textarea><label>Kesimpulan</label><textarea id="qaConclusion"></textarea><label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addQuestion()">Simpan Soal Jawab</button></div>
   <div class="card"><h3>Daftar Soal Jawab</h3><div id="adminQAList"></div></div>
  </div><p id="adminMsg" class="muted"></p>
 </section>
@@ -354,13 +355,19 @@ async function loadAdmin(){
     .select('id,question,is_published')
     .order('created_at',{ascending:false});
 
-  document.getElementById('adminQAList').innerHTML=
-    (qs||[]).map(q=>`
-      <div class="item">
-        <span>${esc(q.question)} ${q.is_published?'🟢':'⚪'}</span>
-        <button class="danger" onclick="deleteQuestion(${q.id})">Hapus</button>
-      </div>
-    `).join('')||'Belum ada soal jawab';
+  
+document.getElementById('adminQAList').innerHTML=
+  (qs||[]).map(q=>`
+    <div class="item">
+      <span>
+        <b>${esc(q.title||'Tanpa Judul')}</b><br>
+        ${esc(q.question)} ${q.is_published?'🟢':'⚪'}
+      </span>
+      <button onclick="editQuestion(${q.id})">Edit</button>
+      <button class="danger" onclick="deleteQuestion(${q.id})">Hapus</button>
+    </div>
+  `).join('')||'Belum ada soal jawab';
+ 
 
   await loadAdminChapters();
 }
@@ -679,8 +686,90 @@ async function addMaterial(){
   await loadAdminMaterials();
 }
 
-async function addQuestion(){let {error}=await db.from('qa_questions').insert({category_id:Number(val('qaCat')),question:val('qaQuestion'),answer:val('qaAnswer'),quran_hadith:val('qaDalil'),scholarly_views:val('qaUlama'),conclusion:val('qaConclusion'),is_published:checked('qaPublish')});msg(error?error.message:'Soal jawab tersimpan.');if(!error)loadAdmin()}
+
+async function addQuestion(){
+  const title = val('qaTitle');
+
+  if(!title){
+    alert('Judul Soal Jawab harus diisi');
+    return;
+  }
+
+  let {error} = await db.from('qa_questions').insert({
+    category_id:Number(val('qaCat')),
+    title:title,
+    question:val('qaQuestion'),
+    answer:val('qaAnswer'),
+    quran_hadith:val('qaDalil'),
+    scholarly_views:val('qaUlama'),
+    conclusion:val('qaConclusion'),
+    is_published:checked('qaPublish')
+  });
+
+  if(error){
+    alert('Gagal menyimpan: '+error.message);
+    return;
+  }
+
+  alert('Soal Jawab berhasil disimpan');
+  loadAdmin();
+}
+
 async function deleteBook(id){if(!confirm('Hapus kitab beserta bab, subbab, dan materinya?'))return;let {error}=await db.from('books').delete().eq('id',id);msg(error?error.message:'Kitab dan seluruh isinya dihapus.');loadAdmin()}
+
+async function editQuestion(id){
+  let {data:q,error}=await db.from('qa_questions')
+    .select('*')
+    .eq('id',id)
+    .single();
+
+  if(error){
+    alert('Gagal mengambil data: '+error.message);
+    return;
+  }
+
+  let title=prompt('Judul Soal Jawab:',q.title||'');
+  if(title===null)return;
+
+  let question=prompt('Pertanyaan:',q.question||'');
+  if(question===null)return;
+
+  let answer=prompt('Jawaban hukum Islam:',q.answer||'');
+  if(answer===null)return;
+
+  let dalil=prompt('Dalil Al-Qur’an dan Hadis:',q.quran_hadith||'');
+  if(dalil===null)return;
+
+  let ulama=prompt('Pendapat ulama:',q.scholarly_views||'');
+  if(ulama===null)return;
+
+  let conclusion=prompt('Kesimpulan:',q.conclusion||'');
+  if(conclusion===null)return;
+
+  if(!title.trim()){
+    alert('Judul tidak boleh kosong');
+    return;
+  }
+
+  let {error:updateError}=await db.from('qa_questions')
+    .update({
+      title:title.trim(),
+      question:question.trim(),
+      answer:answer.trim(),
+      quran_hadith:dalil.trim(),
+      scholarly_views:ulama.trim(),
+      conclusion:conclusion.trim()
+    })
+    .eq('id',id);
+
+  if(updateError){
+    alert('Gagal mengedit: '+updateError.message);
+    return;
+  }
+
+  alert('Soal Jawab berhasil diperbarui');
+  await loadAdmin();
+}
 async function deleteQuestion(id){if(!confirm('Hapus soal jawab ini?'))return;let {error}=await db.from('qa_questions').delete().eq('id',id);msg(error?error.message:'Soal jawab dihapus.');loadAdmin()}
 function val(id){return document.getElementById(id).value.trim()}function checked(id){return document.getElementById(id).checked}
 db.auth.getSession().then(async({data})=>{if(data.session){let {data:ok}=await db.rpc('is_admin');if(ok===true)showPage('admin')}});
