@@ -270,7 +270,55 @@ async function loginAdmin(){
 }
 async function logoutAdmin(){await db.auth.signOut();showPage('home')}
 function adminTab(id){document.getElementById('manageBooks').classList.toggle('hidden',id!=='manageBooks');document.getElementById('manageQA').classList.toggle('hidden',id!=='manageQA')}
-async function loadAdmin(){let {data,error}=await db.from('books').select('*').order('title');if(error){msg(error.message);return}books=data||[];let opts=books.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('');document.getElementById('selBook').innerHTML=opts;document.getElementById('adminBookList').innerHTML=books.map(b=>`<div class="item"><span>${esc(b.title)} ${b.is_published?'🟢':'⚪'}</span><button class="danger" onclick="deleteBook(${b.id})">Hapus</button></div>`).join('')||'Belum ada kitab';let {data:cats}=await db.from('qa_categories').select('*').order('sort_order');categories=cats||[];document.getElementById('qaCat').innerHTML=categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');let {data:qs}=await db.from('qa_questions').select('id,question,is_published').order('created_at',{ascending:false});document.getElementById('adminQAList').innerHTML=(qs||[]).map(q=>`<div class="item"><span>${esc(q.question)} ${q.is_published?'🟢':'⚪'}</span><button onclick="editBook(${b.id})">Edit</button><button class="danger" onclick="deleteBook(${b.id})">Hapus</button></div>`).join('')||'Belum ada soal jawab';await loadAdminChapters()}
+async function loadAdmin(){
+  let {data,error}=await db.from('books').select('*').order('title');
+
+  if(error){
+    msg(error.message);
+    return;
+  }
+
+  books=data||[];
+
+  let opts=books.map(b=>
+    `<option value="${b.id}">${esc(b.title)}</option>`
+  ).join('');
+
+  document.getElementById('selBook').innerHTML=opts;
+
+  document.getElementById('adminBookList').innerHTML=
+    books.map(b=>`
+      <div class="item">
+        <span>${esc(b.title)} ${b.is_published?'🟢':'⚪'}</span>
+        <button onclick="editBook(${b.id})">Edit</button>
+        <button class="danger" onclick="deleteBook(${b.id})">Hapus</button>
+      </div>
+    `).join('')||'Belum ada kitab';
+
+  let {data:cats}=await db.from('qa_categories')
+    .select('*').order('sort_order');
+
+  categories=cats||[];
+
+  document.getElementById('qaCat').innerHTML=
+    categories.map(c=>
+      `<option value="${c.id}">${esc(c.name)}</option>`
+    ).join('');
+
+  let {data:qs}=await db.from('qa_questions')
+    .select('id,question,is_published')
+    .order('created_at',{ascending:false});
+
+  document.getElementById('adminQAList').innerHTML=
+    (qs||[]).map(q=>`
+      <div class="item">
+        <span>${esc(q.question)} ${q.is_published?'🟢':'⚪'}</span>
+        <button class="danger" onclick="deleteQuestion(${q.id})">Hapus</button>
+      </div>
+    `).join('')||'Belum ada soal jawab';
+
+  await loadAdminChapters();
+}
 async function loadAdminChapters(){let bid=Number(document.getElementById('selBook').value);if(!bid)return;let {data}=await db.from('chapters').select('*').eq('book_id',bid).order('sort_order');document.getElementById('selChapter').innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');await loadAdminSubchapters()}
 async function loadAdminSubchapters(){let cid=Number(document.getElementById('selChapter').value);let {data}=await db.from('subchapters').select('*').eq('chapter_id',cid).order('sort_order');document.getElementById('selSubchapter').innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}
 async function addBook(){let {error}=await db.from('books').insert({title:val('newBookTitle'),author:val('newBookAuthor'),description:val('newBookDesc'),is_published:checked('bookPublish')});msg(error?error.message:'Kitab tersimpan.');if(!error)loadAdmin()}async function editBook(id){
