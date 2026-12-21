@@ -277,7 +277,36 @@ async function openMaterial(id){
 }
 
 async function loadCategories(){let {data,error}=await db.from('qa_categories').select('*').order('sort_order');let el=document.getElementById('categoryList');if(error){el.textContent=error.message;return}categories=data||[];el.innerHTML=categories.map(c=>`<button class="tile" onclick="openCategory(${c.id})"><div class="emoji">${c.slug==='ibadah'?'🕌':c.slug==='muamalah'?'🤝':'🏛️'}</div><strong>${esc(c.name.toUpperCase())}</strong><span>${esc(c.description||'Lihat pembahasan')}</span></button>`).join('')}
-async function openCategory(id){currentCategory=id;let c=categories.find(x=>x.id===id);document.getElementById('questionList').innerHTML='<h3>'+esc(c.name)+'</h3><div id="qrows">Memuat...</div>';let {data,error}=await db.from('qa_questions').select('id,question,created_at').eq('category_id',id).eq('is_published',true).order('created_at',{ascending:false});let el=document.getElementById('qrows');el.innerHTML=error?error.message:(data.length?data.map(q=>`<div class="item"><b>${esc(q.question)}</b><button onclick="openAnswer(${q.id})">Baca</button></div>`).join(''):'<p class="muted">Belum ada pembahasan yang diterbitkan.</p>')}
+
+async function openCategory(id){
+  currentCategory=id;
+
+  let c=categories.find(x=>x.id===id);
+
+  document.getElementById('questionList').innerHTML=
+    '<h3>'+esc(c.name)+'</h3>'+
+    '<div id="qrows">Memuat...</div>';
+
+  let {data,error}=await db.from('qa_questions')
+    .select('id,title,question,created_at')
+    .eq('category_id',id)
+    .eq('is_published',true)
+    .order('created_at',{ascending:false});
+
+  let el=document.getElementById('qrows');
+
+  el.innerHTML=error
+    ? error.message
+    : (data.length
+      ? data.map(q=>`
+          <div class="item">
+            <b>${esc(q.title||q.question)}</b>
+            <button onclick="openAnswer(${q.id})">Baca</button>
+          </div>
+        `).join('')
+      : '<p class="muted">Belum ada pembahasan yang diterbitkan.</p>');
+}
+
 
 async function openAnswer(id){
   let {data:q,error}=await db.from('qa_questions')
