@@ -278,7 +278,76 @@ async function openMaterial(id){
 
 async function loadCategories(){let {data,error}=await db.from('qa_categories').select('*').order('sort_order');let el=document.getElementById('categoryList');if(error){el.textContent=error.message;return}categories=data||[];el.innerHTML=categories.map(c=>`<button class="tile" onclick="openCategory(${c.id})"><div class="emoji">${c.slug==='ibadah'?'🕌':c.slug==='muamalah'?'🤝':'🏛️'}</div><strong>${esc(c.name.toUpperCase())}</strong><span>${esc(c.description||'Lihat pembahasan')}</span></button>`).join('')}
 async function openCategory(id){currentCategory=id;let c=categories.find(x=>x.id===id);document.getElementById('questionList').innerHTML='<h3>'+esc(c.name)+'</h3><div id="qrows">Memuat...</div>';let {data,error}=await db.from('qa_questions').select('id,question,created_at').eq('category_id',id).eq('is_published',true).order('created_at',{ascending:false});let el=document.getElementById('qrows');el.innerHTML=error?error.message:(data.length?data.map(q=>`<div class="item"><b>${esc(q.question)}</b><button onclick="openAnswer(${q.id})">Baca</button></div>`).join(''):'<p class="muted">Belum ada pembahasan yang diterbitkan.</p>')}
-async function openAnswer(id){let {data:q,error}=await db.from('qa_questions').select('*').eq('id',id).single();if(error)return alert(error.message);let {data:r}=await db.from('qa_references').select('*').eq('question_id',id);document.getElementById('answerContent').innerHTML='<h2>'+esc(q.question)+'</h2>'+section('Jawaban hukum Islam',q.answer)+section("Dalil Al-Qur'an dan Hadis",q.quran_hadith)+section('Pendapat ulama dari kitab klasik',q.scholarly_views)+section('Kesimpulan',q.conclusion)+'<h3>Referensi kitab</h3>'+(r||[]).map(x=>'<div class="card"><b>'+esc(x.book_title)+'</b><p>'+esc(x.author||'')+' · Jilid '+esc(x.volume||'-')+' · Halaman '+esc(x.page||'-')+'</p><p>'+esc(x.quotation||'')+'</p></div>').join('');showPage('answer')}
+
+async function openAnswer(id){
+  let {data:q,error}=await db.from('qa_questions')
+    .select('*')
+    .eq('id',id)
+    .single();
+
+  if(error)return alert(error.message);
+
+  let {data:r}=await db.from('qa_references')
+    .select('*')
+    .eq('question_id',id);
+
+  window.currentAnswerShare = q;
+
+  document.getElementById('answerContent').innerHTML=
+    '<h2>'+esc(q.title||q.question)+'</h2>'+
+    '<button onclick="shareAnswer()">Bagikan Materi</button>'+
+    section('Pertanyaan',q.question)+
+    section('Jawaban hukum Islam',q.answer)+
+    section("Dalil Al-Qur'an dan Hadis",q.quran_hadith)+
+    section('Pendapat ulama dari kitab klasik',q.scholarly_views)+
+    section('Kesimpulan',q.conclusion)+
+    '<h3>Referensi kitab</h3>'+
+    (r||[]).map(x=>
+      '<div class="card"><b>'+esc(x.book_title)+'</b>'+
+      '<p>'+esc(x.author||'')+' · Jilid '+esc(x.volume||'-')+
+      ' · Halaman '+esc(x.page||'-')+'</p>'+
+      '<p>'+esc(x.quotation||'')+'</p></div>'
+    ).join('');
+
+  showPage('answer');
+}
+
+async function shareAnswer(){
+  const q=window.currentAnswerShare;
+  if(!q)return alert('Materi tidak ditemukan');
+
+  const text=
+    (q.title||'Materi Soal Jawab')+'\n\n'+
+    'PERTANYAAN:\n'+(q.question||'')+'\n\n'+
+    'JAWABAN HUKUM ISLAM:\n'+(q.answer||'')+'\n\n'+
+    'DALIL AL-QURAN DAN HADIS:\n'+(q.quran_hadith||'')+'\n\n'+
+    'PENDAPAT ULAMA:\n'+(q.scholarly_views||'')+'\n\n'+
+    'KESIMPULAN:\n'+(q.conclusion||'')+'\n\n'+
+    'Dibagikan dari MAKTABAH DIGITAL';
+
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title:q.title||'Materi Soal Jawab',
+        text:text
+      });
+    }catch(e){
+      if(e.name!=='AbortError'){
+        alert('Gagal membagikan materi: '+e.message);
+      }
+    }
+  }else if(navigator.clipboard){
+    try{
+      await navigator.clipboard.writeText(text);
+      alert('Materi berhasil disalin. Silakan tempel di WhatsApp.');
+    }catch(e){
+      prompt('Salin materi berikut:',text);
+    }
+  }else{
+    prompt('Salin materi berikut:',text);
+  }
+}
+
 function section(t,v){return v?'<div class="card"><h3>'+t+'</h3><p>'+esc(v).replace(/\n/g,'<br>')+'</p></div>':''}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loginAdmin(){
