@@ -351,9 +351,11 @@ async function loadAdmin(){
       `<option value="${c.id}">${esc(c.name)}</option>`
     ).join('');
 
-  let {data:qs}=await db.from('qa_questions')
-    .select('id,question,is_published')
-    .order('created_at',{ascending:false});
+  
+let {data:qs}=await db.from('qa_questions')
+  .select('id,title,question,is_published')
+  .order('created_at',{ascending:false});
+ 
 
   
 document.getElementById('adminQAList').innerHTML=
