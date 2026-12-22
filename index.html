@@ -139,6 +139,33 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  </div>
 </section>
 
+<section id="memberHome" class="hidden">
+  <div class="row">
+    <h2>Area Anggota</h2>
+    <button class="danger" onclick="logoutMember()">
+      Keluar
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Notifikasi Pembaruan 🔔</h3>
+
+    <p class="muted">
+      Informasi kitab dan materi terbaru
+      MAKTABAH DIGITAL.
+    </p>
+
+    <p>
+      Belum dibaca:
+      <b id="unreadCount">0</b>
+    </p>
+
+    <div id="memberNotificationList">
+      Memuat notifikasi...
+    </div>
+  </div>
+</section>
+ 
 
 <section id="admin" class="hidden"><div class="row"><h2>Panel Admin</h2><button class="danger" onclick="logoutAdmin()">Keluar</button></div>
  <p class="muted">Hanya akun yang diberi hak admin di Supabase yang dapat menyimpan perubahan.</p>
@@ -588,6 +615,7 @@ async function registerMember(){
   msg.textContent =
     'Pendaftaran berhasil. Silakan periksa email untuk verifikasi jika diminta.';
 }
+
 async function loginMember(){
   const email = document.getElementById('memberLoginEmail').value.trim();
   const password = document.getElementById('memberLoginPassword').value;
@@ -626,8 +654,13 @@ async function loginMember(){
     return;
   }
 
-    msg.textContent = 'Login anggota berhasil.';
+  msg.textContent = '';
+
+  showPage('memberHome');
+
+  await loadMemberNotifications();
 }
+
 async function logoutAdmin(){await db.auth.signOut();showPage('home')}
 function adminTab(id){
   document.getElementById('manageBooks')
@@ -1161,5 +1194,105 @@ db.auth.getSession().then(async({data})=>{
     await openAnswer(sharedId);
   }
 });
+ 
+async function loadMemberNotifications(){
+  const list = document.getElementById('memberNotificationList');
+  const count = document.getElementById('unreadCount');
+
+  list.innerHTML = 'Memuat notifikasi...';
+
+  const {data:userData,error:userError} =
+    await db.auth.getUser();
+
+  if(userError || !userData.user){
+    list.innerHTML = 'Silakan login kembali.';
+    return;
+  }
+
+  const userId = userData.user.id;
+
+  const {data:notifications,error} = await db
+    .from('notifications')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    list.innerHTML = 'Gagal mengambil notifikasi: '+esc(error.message);
+    return;
+  }
+
+  const {data:reads, error:readError} = await db
+    .from('notification_reads')
+    .select('notification_id')
+    .eq('user_id',userId);
+
+  if(readError){
+    list.innerHTML = 'Gagal membaca status notifikasi: '+esc(readError.message);
+    return;
+  }
+
+  const readIds = (reads || []).map(r=>r.notification_id);
+
+  const unread = (notifications || []).filter(
+    n=>!readIds.includes(n.id)
+  );
+
+  count.textContent = unread.length;
+
+  list.innerHTML = (notifications || []).map(n=>{
+    const isRead = readIds.includes(n.id);
+
+    return `
+      <div class="item">
+        <b>${esc(n.title)}</b>
+        <p>${esc(n.message)}</p>
+        <small class="muted">
+          ${new Date(n.created_at).toLocaleString('id-ID')}
+        </small>
+        <p>${isRead ? 'Sudah dibaca' : 'Belum dibaca'}</p>
+        ${!isRead ? `
+          <button onclick="markNotificationRead(${n.id})">
+            Tandai sudah dibaca
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join('') || 'Belum ada pemberitahuan.';
+}
+
+async function markNotificationRead(notificationId){
+  const {data:userData,error:userError} =
+    await db.auth.getUser();
+
+  if(userError || !userData.user){
+    alert('Silakan login kembali.');
+    return;
+  }
+
+  const {error} = await db
+    .from('notification_reads')
+    .insert({
+      notification_id: notificationId,
+      user_id: userData.user.id
+    });
+
+  if(error){
+    alert('Gagal memperbarui status: '+error.message);
+    return;
+  }
+
+  await loadMemberNotifications();
+}
+ 
+async function logoutMember(){
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    alert('Gagal keluar: '+error.message);
+    return;
+  }
+
+  showPage('home');
+}
  
 </script></body></html>
