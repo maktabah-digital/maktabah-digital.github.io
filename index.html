@@ -1316,31 +1316,32 @@ async function logoutMember(){
   showPage('home');
 }
  async function openMemberArea(){
-  const {data,error} = await db.auth.getUser();
+  const {data,error} = await db.auth.getSession();
 
   if(error){
-    alert('Gagal memeriksa akun: '+error.message);
+    alert('Gagal memeriksa sesi: '+error.message);
     return;
   }
 
-  if(data.user){
-    const {data:adminStatus,error:adminError} =
-      await db.rpc('is_admin');
-
-    if(adminError){
-      alert('Gagal memeriksa status akun: '+adminError.message);
-      return;
-    }
-
-    if(adminStatus === true){
-      showPage('login');
-      return;
-    }
-
-    showPage('memberHome');
-    await loadMemberNotifications();
-  }else{
+  if(!data.session){
     showPage('memberAccess');
+    return;
   }
+
+  const {data:adminStatus,error:adminError} =
+    await db.rpc('is_admin');
+
+  if(adminError){
+    alert('Gagal memeriksa status akun: '+adminError.message);
+    return;
+  }
+
+  if(adminStatus === true){
+    showPage('login');
+    return;
+  }
+
+  showPage('memberHome');
+  await loadMemberNotifications();
  }
 </script></body></html>
