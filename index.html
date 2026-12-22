@@ -330,46 +330,85 @@ async function openBook(id){
   });
 }
 
+
 async function openChapter(id){
   currentChapter=id;
 
   const box=document.getElementById('readerContent');
-  box.textContent='Memuat daftar subbab...';
+  box.textContent='Memuat daftar materi dan subbab...';
 
-  const {data:subs,error}=await db
+  const {data:mats,error:matError}=await db
+    .from('materials')
+    .select('*')
+    .eq('chapter_id',id)
+    .is('subchapter_id',null)
+    .eq('is_published',true)
+    .order('sort_order');
+
+  if(matError){
+    box.textContent=matError.message;
+    return;
+  }
+
+  const {data:subs,error:subError}=await db
     .from('subchapters')
     .select('*')
     .eq('chapter_id',id)
     .eq('is_published',true)
     .order('sort_order');
 
-  if(error){
-    box.textContent=error.message;
+  if(subError){
+    box.textContent=subError.message;
     return;
   }
 
   box.innerHTML=
-    '<button class="secondary" onclick="openBook(currentBook.id)">← Kembali ke daftar Bab</button>'+
-    '<p class="muted">Pilih subbab yang ingin dibaca.</p>';
+    '<button class="secondary" onclick="openBook(currentBook.id)">← Kembali ke daftar Bab</button>';
 
-  if(!subs || !subs.length){
-    box.innerHTML+='<p class="muted">Belum ada subbab yang diterbitkan.</p>';
-    return;
+  if(mats && mats.length){
+    box.innerHTML+='<h3>Materi</h3>';
+
+    mats.forEach(m=>{
+      const item=document.createElement('div');
+      item.className='card';
+
+      const btn=document.createElement('button');
+      btn.className='secondary';
+      btn.style.width='100%';
+      btn.style.textAlign='left';
+      btn.textContent='📄 '+m.title;
+      btn.onclick=()=>openMaterial(m.id);
+
+      item.appendChild(btn);
+      box.appendChild(item);
+    });
   }
 
-  subs.forEach(s=>{
-    const item=document.createElement('div');
-    item.className='card';
-    const btn=document.createElement('button');
-    btn.className='secondary';
-    btn.style.width='100%';
-    btn.style.textAlign='left';
-    btn.textContent='📂 '+s.title;
-    btn.onclick=()=>openSubchapter(s.id);
-    item.appendChild(btn);
-    box.appendChild(item);
-  });
+  if(subs && subs.length){
+    box.innerHTML+='<h3>Daftar Subbab</h3>';
+
+    subs.forEach(s=>{
+      const item=document.createElement('div');
+      item.className='card';
+
+      const btn=document.createElement('button');
+      btn.className='secondary';
+      btn.style.width='100%';
+      btn.style.textAlign='left';
+      btn.textContent='📂 '+s.title;
+      btn.onclick=()=>openSubchapter(s.id);
+
+      item.appendChild(btn);
+      box.appendChild(item);
+    });
+  }
+
+  if((!mats || !mats.length) && (!subs || !subs.length)){
+    box.innerHTML+='<p class="muted">Belum ada materi atau subbab yang diterbitkan.</p>';
+  }
 }
+
+
 
 async function openSubchapter(id){
   currentSubchapter=id;
@@ -954,18 +993,29 @@ async function deleteSubchapter(id){
   await loadAdminSubchapters();
 }
 
-async function loadAdminMaterials(){
-  let sid=Number(document.getElementById('selSubchapter').value);
 
-  if(!sid){
-    document.getElementById('adminMaterialList').innerHTML='Belum ada materi';
+async function loadAdminMaterials(){
+  const chapterValue = document.getElementById('selChapter').value;
+  const subchapterValue = document.getElementById('selSubchapter').value;
+
+  if(!chapterValue){
+    document.getElementById('adminMaterialList').innerHTML='Pilih Bab terlebih dahulu.';
     return;
   }
 
-  let {data,error}=await db.from('materials')
+  let query = db.from('materials')
     .select('*')
-    .eq('subchapter_id',sid)
     .order('id');
+
+  if(subchapterValue){
+    query = query.eq('subchapter_id',Number(subchapterValue));
+  }else{
+    query = query
+      .eq('chapter_id',Number(chapterValue))
+      .is('subchapter_id',null);
+  }
+
+  const {data,error}=await query;
 
   if(error){
     alert(error.message);
@@ -981,6 +1031,7 @@ async function loadAdminMaterials(){
       </div>
     `).join('')||'Belum ada materi';
 }
+
 
 async function editMaterial(id){
   let {data:m,error}=await db.from('materials')
@@ -1084,10 +1135,18 @@ async function addChapter(){let {error}=await db.from('chapters').insert({book_i
 async function addSubchapter(){let {error}=await db.from('subchapters').insert({chapter_id:Number(val('selChapter')),title:val('newSubchapter'),is_published:true});msg(error?error.message:'Subbab tersimpan.');if(!error){document.getElementById('newSubchapter').value='';loadAdminSubchapters()}}
 
 
+
 async function addMaterial(){
+  const chapterValue = val('selChapter');
   const subchapterValue = val('selSubchapter');
 
+  if(!chapterValue){
+    msg('Silakan pilih Bab terlebih dahulu.');
+    return;
+  }
+
   let {error}=await db.from('materials').insert({
+    chapter_id: Number(chapterValue),
     subchapter_id: subchapterValue
       ? Number(subchapterValue)
       : null,
@@ -1112,6 +1171,7 @@ async function addMaterial(){
 
   await loadAdminMaterials();
 }
+
 
 
 
