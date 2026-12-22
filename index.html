@@ -69,11 +69,49 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  
 <section id="answer" class="hidden"><button class="secondary" onclick="showPage('qa')">← Daftar soal jawab</button><div id="answerContent"></div></section>
 
-<section id="login" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><div class="card"><h2>Login Administrator</h2><label>Email admin</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button onclick="loginAdmin()">Masuk</button><p id="loginMsg" class="muted"></p></div></section>
+
+<section id="login" class="hidden">
+  <button class="secondary" onclick="showPage('home')">← Beranda</button>
+
+  <div class="card">
+    <h2>Login Administrator</h2>
+
+    <label>Email admin</label>
+    <input id="email" type="email" autocomplete="username">
+
+    <label>Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+
+    <button onclick="loginAdmin()">Masuk</button>
+    <p id="loginMsg" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Anggota</h2>
+    <p class="muted">Buat akun untuk mendapatkan notifikasi pembaruan materi MAKTABAH DIGITAL.</p>
+
+    <label>Nama Lengkap</label>
+    <input id="memberName" type="text" placeholder="Masukkan nama lengkap">
+
+    <label>Email</label>
+    <input id="memberEmail" type="email" placeholder="Masukkan email">
+
+    <label>Password</label>
+    <input id="memberPassword" type="password" placeholder="Minimal 8 karakter">
+
+    <button onclick="registerMember()">Daftar Anggota</button>
+    <p id="registerMsg" class="muted"></p>
+  </div>
+</section>
+
 
 <section id="admin" class="hidden"><div class="row"><h2>Panel Admin</h2><button class="danger" onclick="logoutAdmin()">Keluar</button></div>
  <p class="muted">Hanya akun yang diberi hak admin di Supabase yang dapat menyimpan perubahan.</p>
- <nav><button onclick="adminTab('manageBooks')">Kelola Kitab</button><button onclick="adminTab('manageQA')">Kelola Soal Jawab</button></nav>
+ <nav>
+  <button onclick="adminTab('manageBooks')">Kelola Kitab</button>
+  <button onclick="adminTab('manageQA')">Kelola Soal Jawab</button>
+  <button onclick="adminTab('manageMembers')">Kelola Anggota</button>
+ </nav>
  <div id="manageBooks">
   <div class="card"><h3>Tambah Kitab</h3><label>Judul kitab</label><input id="newBookTitle"><label>Pengarang</label><input id="newBookAuthor"><label>Deskripsi</label><textarea id="newBookDesc"></textarea><label><input id="bookPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addBook()">Simpan kitab</button></div>
   <div class="card">
@@ -139,6 +177,14 @@ Terbitkan materi
 <label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label>
 <button onclick="addQuestion()">Simpan Soal Jawab</button></div>
   <div class="card"><h3>Daftar Soal Jawab</h3><div id="adminQAList"></div></div>
+ </div><div id="manageMembers" class="hidden">
+  <div class="card">
+    <h3>Daftar Anggota MAKTABAH DIGITAL</h3>
+    <p>Jumlah anggota: <b id="memberCount">0</b></p>
+    <div id="adminMemberList">
+      Memuat daftar anggota...
+    </div>
+  </div>
  </div><p id="adminMsg" class="muted"></p>
 </section>
 </main><footer>Maktabah Digital · Semoga menjadi manfaat bagi umat</footer>
@@ -465,8 +511,64 @@ async function loginAdmin(){
   document.getElementById('loginMsg').textContent = '';
   showPage('admin');
 }
+ 
+async function registerMember(){
+  const name = document.getElementById('memberName').value.trim();
+  const email = document.getElementById('memberEmail').value.trim();
+  const password = document.getElementById('memberPassword').value;
+
+  const msg = document.getElementById('registerMsg');
+
+  if(!name || !email || !password){
+    msg.textContent = 'Semua kolom harus diisi.';
+    return;
+  }
+
+  if(password.length < 8){
+    msg.textContent = 'Password minimal 8 karakter.';
+    return;
+  }
+
+  msg.textContent = 'Sedang mendaftarkan akun...';
+
+  const {data,error} = await db.auth.signUp({
+    email:email,
+    password:password,
+    options:{
+      data:{
+        full_name:name
+      }
+    }
+  });
+
+  if(error){
+    msg.textContent = 'Pendaftaran gagal: '+error.message;
+    return;
+  }
+
+  if(data.session){
+    await db.auth.signOut();
+  }
+
+  msg.textContent =
+    'Pendaftaran berhasil. Silakan periksa email untuk verifikasi jika diminta.';
+}
+
 async function logoutAdmin(){await db.auth.signOut();showPage('home')}
-function adminTab(id){document.getElementById('manageBooks').classList.toggle('hidden',id!=='manageBooks');document.getElementById('manageQA').classList.toggle('hidden',id!=='manageQA')}
+function adminTab(id){
+  document.getElementById('manageBooks')
+    .classList.toggle('hidden',id!=='manageBooks');
+
+  document.getElementById('manageQA')
+    .classList.toggle('hidden',id!=='manageQA');
+
+  document.getElementById('manageMembers')
+    .classList.toggle('hidden',id!=='manageMembers');
+
+  if(id==='manageMembers'){
+    loadAdminMembers();
+  }
+}
 async function loadAdmin(){
   let {data,error}=await db.from('books').select('*').order('title');
 
@@ -524,6 +626,41 @@ document.getElementById('adminQAList').innerHTML=
 
   await loadAdminChapters();
 }
+ async function loadAdminMembers(){
+  const list = document.getElementById('adminMemberList');
+  const count = document.getElementById('memberCount');
+
+  list.innerHTML = 'Memuat daftar anggota...';
+
+  const {data,error} = await db
+    .from('profiles')
+    .select('full_name,email,created_at')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    list.innerHTML =
+      'Gagal mengambil data anggota: '+esc(error.message);
+    return;
+  }
+
+  const members = data || [];
+
+  count.textContent = members.length;
+
+  list.innerHTML = members.map(m=>`
+    <div class="item">
+      <b>${esc(m.full_name || 'Tanpa nama')}</b><br>
+      ${esc(m.email || 'Email tidak tersedia')}<br>
+      <small class="muted">
+        Terdaftar: ${
+          m.created_at
+            ? new Date(m.created_at).toLocaleString('id-ID')
+            : 'Tanggal tidak tersedia'
+        }
+      </small>
+    </div>
+  `).join('') || 'Belum ada anggota yang mendaftar.';
+ }
 async function loadAdminChapters(){
   let bid=Number(document.getElementById('selBook').value);
 
