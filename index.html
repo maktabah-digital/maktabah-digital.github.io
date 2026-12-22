@@ -40,9 +40,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <h3>Panel pengelola</h3>
       <p class="muted">Khusus administrator Maktabah Digital.</p>
     </div>
-    <button onclick="showPage('memberAccess')">
+    <button onclick="openMemberArea()">
   Daftar / Login Anggota
-</button>
+    </button>
 
 <button class="secondary" onclick="showPage('login')">
   Login Admin
@@ -1315,5 +1315,32 @@ async function logoutMember(){
 
   showPage('home');
 }
- 
+ async function openMemberArea(){
+  const {data,error} = await db.auth.getUser();
+
+  if(error){
+    alert('Gagal memeriksa akun: '+error.message);
+    return;
+  }
+
+  if(data.user){
+    const {data:adminStatus,error:adminError} =
+      await db.rpc('is_admin');
+
+    if(adminError){
+      alert('Gagal memeriksa status akun: '+adminError.message);
+      return;
+    }
+
+    if(adminStatus === true){
+      showPage('login');
+      return;
+    }
+
+    showPage('memberHome');
+    await loadMemberNotifications();
+  }else{
+    showPage('memberAccess');
+  }
+ }
 </script></body></html>
