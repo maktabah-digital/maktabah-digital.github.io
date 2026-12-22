@@ -194,11 +194,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 <section id="admin" class="hidden"><div class="row"><h2>Panel Admin</h2><button class="danger" onclick="logoutAdmin()">Keluar</button></div>
  <p class="muted">Hanya akun yang diberi hak admin di Supabase yang dapat menyimpan perubahan.</p>
- <nav>
+ 
+<nav>
   <button onclick="adminTab('manageBooks')">Kelola Kitab</button>
   <button onclick="adminTab('manageQA')">Kelola Soal Jawab</button>
   <button onclick="adminTab('manageMembers')">Kelola Anggota</button>
- </nav>
+  <button onclick="showPage('books')">📚 Baca Kitab</button>
+  <button onclick="showPage('qa')">📖 Baca Soal Jawab</button>
+</nav>
+ 
  <div id="manageBooks">
   <div class="card"><h3>Tambah Kitab</h3><label>Judul kitab</label><input id="newBookTitle"><label>Pengarang</label><input id="newBookAuthor"><label>Deskripsi</label><textarea id="newBookDesc"></textarea><label><input id="bookPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label><button onclick="addBook()">Simpan kitab</button></div>
   <div class="card">
