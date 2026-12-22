@@ -139,6 +139,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  </div>
 </section>
 
+
 <section id="memberHome" class="hidden">
   <div class="row">
     <h2>Area Anggota</h2>
@@ -148,11 +149,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 
   <div class="card">
+    <h3>Selamat Datang di MAKTABAH DIGITAL</h3>
+    <p class="muted">
+      Silakan membaca kitab dan materi soal jawab.
+      Anda juga dapat melihat informasi pembaruan materi di sini.
+    </p>
+
+    <button onclick="showPage('books')">
+      📚 Baca Kitab
+    </button>
+
+    <button onclick="showPage('qa')">
+      📖 Materi Soal Jawab
+    </button>
+
+    <button class="secondary" onclick="showPage('home')">
+      ← Beranda
+    </button>
+  </div>
+
+  <div class="card">
     <h3>Notifikasi Pembaruan 🔔</h3>
 
     <p class="muted">
-      Informasi kitab dan materi terbaru
-      MAKTABAH DIGITAL.
+      Informasi kitab dan materi terbaru MAKTABAH DIGITAL.
     </p>
 
     <p>
@@ -165,6 +185,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     </div>
   </div>
 </section>
+
  
 
 <section id="admin" class="hidden"><div class="row"><h2>Panel Admin</h2><button class="danger" onclick="logoutAdmin()">Keluar</button></div>
