@@ -40,7 +40,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <h3>Panel pengelola</h3>
       <p class="muted">Khusus administrator Maktabah Digital.</p>
     </div>
-    <button onclick="showPage('login')">Login Admin</button>
+    <button onclick="showPage('memberAccess')">
+  Daftar / Login Anggota
+</button>
+
+<button class="secondary" onclick="showPage('login')">
+  Login Admin
+</button>
   </div>
  </div>
 </section>
@@ -71,7 +77,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 
 <section id="login" class="hidden">
-  <button class="secondary" onclick="showPage('home')">← Beranda</button>
+  <button class="secondary" onclick="showPage('home')">
+    ← Beranda
+  </button>
 
   <div class="card">
     <h2>Login Administrator</h2>
@@ -85,23 +93,50 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     <button onclick="loginAdmin()">Masuk</button>
     <p id="loginMsg" class="muted"></p>
   </div>
+</section>
+
+<section id="memberAccess" class="hidden">
+  <button class="secondary" onclick="showPage('home')">
+    ← Beranda
+  </button>
 
   <div class="card">
     <h2>Daftar Anggota</h2>
-    <p class="muted">Buat akun untuk mendapatkan notifikasi pembaruan materi MAKTABAH DIGITAL.</p>
+    <p class="muted">
+      Daftar untuk mendapatkan notifikasi pembaruan materi
+      MAKTABAH DIGITAL.
+    </p>
 
     <label>Nama Lengkap</label>
-    <input id="memberName" type="text" placeholder="Masukkan nama lengkap">
+    <input id="memberName" type="text"
+      placeholder="Masukkan nama lengkap">
 
     <label>Email</label>
-    <input id="memberEmail" type="email" placeholder="Masukkan email">
+    <input id="memberEmail" type="email"
+      placeholder="Masukkan email">
 
     <label>Password</label>
-    <input id="memberPassword" type="password" placeholder="Minimal 8 karakter">
+    <input id="memberPassword" type="password"
+      placeholder="Minimal 8 karakter">
 
     <button onclick="registerMember()">Daftar Anggota</button>
     <p id="registerMsg" class="muted"></p>
   </div>
+ <div class="card">
+  <h2>Login Anggota</h2>
+
+  <label>Email</label>
+  <input id="memberLoginEmail" type="email"
+    placeholder="Masukkan email">
+
+  <label>Password</label>
+  <input id="memberLoginPassword" type="password"
+    placeholder="Masukkan password">
+
+  <button onclick="loginMember()">Masuk sebagai Anggota</button>
+
+  <p id="memberLoginMsg" class="muted"></p>
+ </div>
 </section>
 
 
@@ -553,7 +588,46 @@ async function registerMember(){
   msg.textContent =
     'Pendaftaran berhasil. Silakan periksa email untuk verifikasi jika diminta.';
 }
+async function loginMember(){
+  const email = document.getElementById('memberLoginEmail').value.trim();
+  const password = document.getElementById('memberLoginPassword').value;
+  const msg = document.getElementById('memberLoginMsg');
 
+  if(!email || !password){
+    msg.textContent = 'Email dan password harus diisi.';
+    return;
+  }
+
+  msg.textContent = 'Sedang masuk...';
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    msg.textContent = 'Login gagal: '+error.message;
+    return;
+  }
+
+  const {data:adminStatus,error:adminError} =
+    await db.rpc('is_admin');
+
+  if(adminError){
+    await db.auth.signOut();
+    msg.textContent = 'Pemeriksaan akun gagal: '+adminError.message;
+    return;
+  }
+
+  if(adminStatus === true){
+    await db.auth.signOut();
+    msg.textContent =
+      'Akun ini adalah administrator. Silakan gunakan Login Admin.';
+    return;
+  }
+
+    msg.textContent = 'Login anggota berhasil.';
+}
 async function logoutAdmin(){await db.auth.signOut();showPage('home')}
 function adminTab(id){
   document.getElementById('manageBooks')
