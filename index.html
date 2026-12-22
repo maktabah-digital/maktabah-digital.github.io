@@ -31,7 +31,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <section id="home">
  <h2>Selamat datang</h2><p class="muted">Pilih layanan yang ingin Anda buka.</p>
  <div class="grid">
-  <button class="tile" onclick="showPage('books')"><div class="emoji">📚</div><strong>BACA KITAB</strong><span>Kitab Arab, terjemahan, dan penjelasan dalam susunan bab dan subbab.</span></button>
+  <button class="tile" onclick="openBooksAccess()">
+  <div class="emoji">📚</div>
+  <strong>BACA KITAB</strong>
+  <span>Kitab Arab, terjemahan, dan penjelasan dalam susunan bab dan subbab.</span>
+  </button>
   <button class="tile" onclick="showPage('qa')"><div class="emoji">⚖️</div><strong>MATERI SOAL JAWAB</strong><span>Kajian masalah keislaman: Ibadah, Muamalah, dan Siyasah.</span></button>
  </div>
  <div class="card">
@@ -1343,5 +1347,32 @@ async function logoutMember(){
 
   showPage('memberHome');
   await loadMemberNotifications();
+ }
+ async function openBooksAccess(){
+  const {data,error} = await db.auth.getSession();
+
+  if(error){
+    alert('Gagal memeriksa sesi: '+error.message);
+    return;
+  }
+
+  if(!data.session){
+    if(confirm(
+      'BACA KITAB khusus anggota MAKTABAH DIGITAL. Silakan daftar atau login terlebih dahulu. Tekan OK untuk menuju halaman anggota.'
+    )){
+      showPage('memberAccess');
+    }
+    return;
+  }
+
+  const {data:adminStatus,error:adminError} =
+    await db.rpc('is_admin');
+
+  if(adminError){
+    alert('Gagal memeriksa status akun: '+adminError.message);
+    return;
+  }
+
+  showPage('books');
  }
 </script></body></html>
