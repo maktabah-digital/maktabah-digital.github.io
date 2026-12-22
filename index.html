@@ -1083,9 +1083,14 @@ async function addBook(){let {error}=await db.from('books').insert({title:val('n
 async function addChapter(){let {error}=await db.from('chapters').insert({book_id:Number(val('selBook')),title:val('newChapter'),is_published:true});msg(error?error.message:'Bab tersimpan.');if(!error){document.getElementById('newChapter').value='';loadAdminChapters()}}
 async function addSubchapter(){let {error}=await db.from('subchapters').insert({chapter_id:Number(val('selChapter')),title:val('newSubchapter'),is_published:true});msg(error?error.message:'Subbab tersimpan.');if(!error){document.getElementById('newSubchapter').value='';loadAdminSubchapters()}}
 
+
 async function addMaterial(){
+  const subchapterValue = val('selSubchapter');
+
   let {error}=await db.from('materials').insert({
-    subchapter_id:Number(val('selSubchapter')),
+    subchapter_id: subchapterValue
+      ? Number(subchapterValue)
+      : null,
     title:val('newMaterialTitle'),
     arabic_text:val('newArabic'),
     translation:val('newTranslation'),
@@ -1107,6 +1112,7 @@ async function addMaterial(){
 
   await loadAdminMaterials();
 }
+
 
 
 
