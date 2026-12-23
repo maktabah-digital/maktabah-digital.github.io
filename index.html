@@ -1861,6 +1861,7 @@ window.addEventListener('load', () => {
   openMaterialFromNotification();
 });
 
+
 async function searchHome(){
   const q = document.getElementById('homeSearch').value.trim();
   const box = document.getElementById('homeSearchResults');
@@ -1872,38 +1873,54 @@ async function searchHome(){
 
   box.innerHTML = '<p class="muted">Sedang mencari...</p>';
 
-  const pattern = '%' + q + '%';
+  const words = q.split(/\s+/).filter(Boolean);
+  const results = [];
+
+  function addWordFilters(query, fields){
+    words.forEach(word => {
+      const pattern = '%' + word + '%';
+      const filters = fields.map(field =>
+        `${field}.ilike.${pattern}`
+      ).join(',');
+      query = query.or(filters);
+    });
+    return query;
+  }
 
   try {
-    const results = [];
-
-    const {data:booksData,error:booksError} = await db
+    let {data:booksData,error:booksError} = await db
       .from('books')
       .select('id,title')
-      .eq('is_published',true)
-      .ilike('title',pattern);
+      .eq('is_published',true);
 
     if(booksError) throw booksError;
 
-    (booksData || []).forEach(b => {
+    (booksData || []).filter(b =>
+      words.every(word =>
+        (b.title || '').toLowerCase().includes(word.toLowerCase())
+      )
+    ).forEach(b => {
       results.push({
         type:'Kitab',
         title:b.title,
-        detail:'Buka daftar bab',
-        action:`openBooksAccess()`
+        detail:'Daftar kitab',
+        action:'openBooksAccess()'
       });
     });
 
-    const {data:chapters,error:chaptersError} = await db
+    let {data:chapters,error:chaptersError} = await db
       .from('chapters')
       .select('id,title,book_id,books!inner(title)')
       .eq('is_published',true)
-      .eq('books.is_published',true)
-      .ilike('title',pattern);
+      .eq('books.is_published',true);
 
     if(chaptersError) throw chaptersError;
 
-    (chapters || []).forEach(c => {
+    (chapters || []).filter(c =>
+      words.every(word =>
+        (c.title || '').toLowerCase().includes(word.toLowerCase())
+      )
+    ).forEach(c => {
       results.push({
         type:'Bab',
         title:c.title,
@@ -1912,13 +1929,18 @@ async function searchHome(){
       });
     });
 
-    const {data:materials,error:materialsError} = await db
+    let materialsQuery = db
       .from('materials')
-      .select('id,title,arabic_text,translation,explanation,chapter_id,subchapter_id')
-      .eq('is_published',true)
-      .or(
-        `title.ilike.${pattern},arabic_text.ilike.${pattern},translation.ilike.${pattern},explanation.ilike.${pattern}`
-      );
+      .select('id,title,arabic_text,translation,explanation')
+      .eq('is_published',true);
+
+    materialsQuery = addWordFilters(
+      materialsQuery,
+      ['title','arabic_text','translation','explanation']
+    );
+
+    const {data:materials,error:materialsError} =
+      await materialsQuery;
 
     if(materialsError) throw materialsError;
 
@@ -1931,11 +1953,18 @@ async function searchHome(){
       });
     });
 
-    const {data:questions,error:questionsError} = await db
+    let questionsQuery = db
       .from('qa_questions')
       .select('id,title,question')
-      .eq('is_published',true)
-      .or(`title.ilike.${pattern},question.ilike.${pattern}`);
+      .eq('is_published',true);
+
+    questionsQuery = addWordFilters(
+      questionsQuery,
+      ['title','question']
+    );
+
+    const {data:questions,error:questionsError} =
+      await questionsQuery;
 
     if(questionsError) throw questionsError;
 
@@ -1949,12 +1978,14 @@ async function searchHome(){
     });
 
     if(results.length === 0){
-      box.innerHTML = '<p class="muted">Tidak ditemukan hasil pencarian.</p>';
+      box.innerHTML =
+        '<p class="muted">Tidak ditemukan hasil pencarian.</p>';
       return;
     }
 
-    box.innerHTML = '<h3>Hasil Pencarian (' + results.length + ')</h3>' +
-      results.map((item,index) => `
+    box.innerHTML =
+      '<h3>Hasil Pencarian (' + results.length + ')</h3>' +
+      results.map(item => `
         <div class="item">
           <div>
             <b>${esc(item.title)}</b>
@@ -1967,8 +1998,10 @@ async function searchHome(){
   } catch(error) {
     console.error(error);
     box.innerHTML =
-      '<p class="muted">Pencarian gagal: ' + esc(error.message) + '</p>';
+      '<p class="muted">Pencarian gagal: ' +
+      esc(error.message) + '</p>';
   }
 }
+
 
 </script></body></html>
