@@ -1272,34 +1272,93 @@ async function addMaterial(){
 
 
 
+
 async function addQuestion(){
   const title = val('qaTitle');
+  const isPublished = checked('qaPublish');
 
   if(!title){
     alert('Judul Soal Jawab harus diisi');
     return;
   }
 
-  let {error} = await db.from('qa_questions').insert({
-    category_id:Number(val('qaCat')),
-    title:title,
-    question:val('qaQuestion'),
-    answer:val('qaAnswer'),
-    quran_hadith:val('qaDalil'),
-    scholarly_views:val('qaUlama'),
-    conclusion:val('qaConclusion'),
-    source_references:val('qaReferences'),
-    is_published:checked('qaPublish')
-  });
+  // Simpan Soal Jawab
+  const {data: question, error} = await db
+    .from('qa_questions')
+    .insert({
+      category_id:Number(val('qaCat')),
+      title:title,
+      question:val('qaQuestion'),
+      answer:val('qaAnswer'),
+      quran_hadith:val('qaDalil'),
+      scholarly_views:val('qaUlama'),
+      conclusion:val('qaConclusion'),
+      source_references:val('qaReferences'),
+      is_published:isPublished
+    })
+    .select('id')
+    .single();
 
   if(error){
     alert('Gagal menyimpan: '+error.message);
     return;
   }
 
-  alert('Soal Jawab berhasil disimpan');
+  // Kirim notifikasi hanya jika Soal Jawab diterbitkan
+  if(isPublished){
+    try {
+      const notificationTitle =
+        'Soal Jawab Baru - MAKTABAH DIGITAL';
+
+      const questionText = val('qaQuestion');
+
+      const notificationMessage =
+        'Judul: ' + title +
+        '\n\nPertanyaan: ' + questionText.substring(0,300) +
+        '\n\nSoal Jawab baru sudah tersedia. Silakan buka MAKTABAH DIGITAL untuk membacanya.';
+
+      const websiteUrl =
+        'https://maktabah-digital.github.io/';
+
+      // Simpan pemberitahuan di website
+      const {error: notificationError} = await db
+        .from('notifications')
+        .insert({
+          title:notificationTitle,
+          message:notificationMessage,
+          link:websiteUrl
+        });
+
+      if(notificationError) throw notificationError;
+
+      // Kirim push notification ke perangkat anggota
+      const {data:pushData, error:pushError} =
+        await db.functions.invoke('send-push', {
+          body:{
+            title:notificationTitle,
+            body:notificationMessage,
+            url:websiteUrl
+          }
+        });
+
+      if(pushError){
+        console.error('Push notification gagal:',pushError);
+        alert('Soal Jawab tersimpan. Pemberitahuan tersimpan, tetapi push gagal dikirim.');
+      } else {
+        alert('Soal Jawab berhasil disimpan dan notifikasi berhasil dikirim.');
+      }
+
+    } catch(error) {
+      console.error('Kesalahan notifikasi:',error);
+      alert('Soal Jawab tersimpan, tetapi notifikasi gagal: '+error.message);
+    }
+  } else {
+    alert('Soal Jawab berhasil disimpan sebagai draft.');
+  }
+
   loadAdmin();
 }
+
 
 
 async function deleteBook(id){if(!confirm('Hapus kitab beserta bab, subbab, dan materinya?'))return;let {error}=await db.from('books').delete().eq('id',id);msg(error?error.message:'Kitab dan seluruh isinya dihapus.');loadAdmin()}
