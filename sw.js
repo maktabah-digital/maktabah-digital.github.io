@@ -1,43 +1,88 @@
 
-const CACHE = "maktabah-v2";
+const CACHE = "maktabah-v3";
 
-self.addEventListener("install", e => {
-  e.waitUntil(
-    caches.open(CACHE).then(c =>
-      c.addAll(["./", "./index.html", "./manifest.json"])
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(CACHE).then(cache =>
+      cache.addAll([
+        "./",
+        "./index.html",
+        "./manifest.json"
+      ])
     )
   );
+
   self.skipWaiting();
 });
 
-self.addEventListener("activate", e => {
-  e.waitUntil(self.clients.claim());
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(
+        keys
+          .filter(key =>
+            key.startsWith("maktabah-") && key !== CACHE
+          )
+          .map(key => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener("fetch", e => {
+self.addEventListener("fetch", event => {
+  const request = event.request;
+
   if (
-    e.request.method === "GET" &&
-    new URL(e.request.url).origin === location.origin
+    request.method !== "GET" ||
+    new URL(request.url).origin !== self.location.origin
   ) {
-    e.respondWith(
-      caches.match(e.request).then(r => r || fetch(e.request))
-    );
+    return;
   }
+
+  event.respondWith(
+    fetch(request)
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE).then(cache =>
+            cache.put(request, copy)
+          );
+        }
+
+        return response;
+      })
+      .catch(() =>
+        caches.match(request).then(cached => {
+          if (cached) return cached;
+
+          return new Response(
+            "Halaman tidak tersedia. Periksa koneksi internet Anda.",
+            {
+              status: 503,
+              headers: {
+                "Content-Type": "text/plain; charset=utf-8"
+              }
+            }
+          );
+        })
+      )
+  );
 });
 
 // Menerima notifikasi dari server
-self.addEventListener("push", e => {
+self.addEventListener("push", event => {
   let data = {};
 
-  if (e.data) {
+  if (event.data) {
     try {
-      data = e.data.json();
+      data = event.data.json();
     } catch (err) {
-      data = { body: e.data.text() };
+      data = { body: event.data.text() };
     }
   }
 
-  e.waitUntil(
+  event.waitUntil(
     self.registration.showNotification(
       data.title || "MAKTABAH DIGITAL",
       {
@@ -62,7 +107,6 @@ self.addEventListener("notificationclick", event => {
       self.location.origin
     );
 
-    // Pastikan halaman yang dibuka berasal dari website sendiri
     if (url.origin !== self.location.origin) {
       url = new URL("./", self.location.origin);
     }
