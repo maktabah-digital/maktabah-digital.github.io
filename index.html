@@ -166,7 +166,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     <button onclick="showPage('qa')">
       📖 Materi Soal Jawab
     </button>
-
+<button onclick="activatePushNotifications()">
+  🔔 Aktifkan Notifikasi
+</button>
     <button class="secondary" onclick="showPage('home')">
       ← Beranda
     </button>
@@ -1445,4 +1447,83 @@ async function logoutMember(){
 
   showPage('books');
  }
+ 
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  const rawData = atob(base64);
+  return Uint8Array.from(rawData, c => c.charCodeAt(0));
+}
+
+async function activatePushNotifications() {
+  try {
+    if (!('serviceWorker' in navigator) ||
+        !('PushManager' in window)) {
+      alert('Browser ini belum mendukung notifikasi.');
+      return;
+    }
+
+    if (!('Notification' in window)) {
+      alert('Notifikasi tidak didukung browser ini.');
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== 'granted') {
+      alert('Izin notifikasi belum diberikan.');
+      return;
+    }
+
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
+
+    if (userError || !userData.user) {
+      alert('Silakan login sebagai anggota terlebih dahulu.');
+      return;
+    }
+
+    const registration =
+      await navigator.serviceWorker.register('./sw.js');
+
+    await navigator.serviceWorker.ready;
+
+    const publicKey =
+      'BF4HhxwHfV_9qwfPmLzGR_eDOZfvZ1nMbMdUPo0xKv9MhT5NCVkhs4-ie1ujD_gm6yNeUPzdohxdh_rnDUC14w8';
+
+    const subscription =
+      await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey:
+          urlBase64ToUint8Array(publicKey)
+      });
+
+    const sub = subscription.toJSON();
+
+    const { error } = await db
+      .from('push_subscriptions')
+      .upsert({
+        user_id: userData.user.id,
+        endpoint: sub.endpoint,
+        p256dh: sub.keys.p256dh,
+        auth: sub.keys.auth
+      }, {
+        onConflict: 'endpoint'
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    alert('Notifikasi MAKTABAH DIGITAL berhasil diaktifkan.');
+
+  } catch (error) {
+    console.error(error);
+    alert('Gagal mengaktifkan notifikasi: ' + error.message);
+  }
+}
+
 </script></body></html>
