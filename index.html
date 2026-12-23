@@ -1285,7 +1285,7 @@ async function addMaterial(){
     return;
   }
 
-  msg('Materi berhasil disimpan.');
+  msg('Materi berhasil disimpan. Status terbit: ' + isPublished);
 
   // Kirim notifikasi hanya jika materi diterbitkan
   if(isPublished){
