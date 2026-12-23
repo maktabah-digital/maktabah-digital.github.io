@@ -1545,10 +1545,20 @@ async function testPushNotification() {
   });
 
   if (error) {
-    alert('Pengiriman gagal: ' + error.message);
-    console.error(error);
-    return;
+  let detail = error.message;
+
+  if (error.context) {
+    try {
+      detail += '\n' + await error.context.text();
+    } catch (e) {
+      console.error(e);
+    }
   }
+
+  alert('Pengiriman gagal:\n' + detail);
+  console.error(error);
+  return;
+}
 
   if (data && data.success) {
     alert(
