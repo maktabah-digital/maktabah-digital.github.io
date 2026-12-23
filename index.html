@@ -476,8 +476,18 @@ async function openMaterial(id){
     return;
   }
 
+  currentChapter=m.chapter_id;
+
+  if(m.subchapter_id){
+    currentSubchapter=m.subchapter_id;
+  }
+
+  const backButton = m.subchapter_id
+    ? '<button class="secondary" onclick="openSubchapter('+Number(m.subchapter_id)+')">← Kembali ke daftar Materi</button>'
+    : '<button class="secondary" onclick="openChapter('+Number(m.chapter_id)+')">← Kembali ke daftar Bab</button>';
+
   box.innerHTML=
-    '<button class="secondary" onclick="openSubchapter(currentSubchapter)">← Kembali ke daftar Materi</button>'+
+    backButton+
     '<div class="card">'+
     '<h3>'+esc(m.title)+'</h3>'+
     (m.arabic_text?'<div class="arabicText">'+esc(m.arabic_text)+'</div>':'')+
