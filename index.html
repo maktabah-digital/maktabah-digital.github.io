@@ -28,32 +28,100 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <body>
 <header><div class="arabic">مكتبة رقمية</div><h1>MAKTABAH DIGITAL</h1><p>Khazanah Keilmuan Islam · Kitab, Terjemahan, Syarah & Soal Jawab</p></header>
 <main>
+
 <section id="home">
- <h2>Selamat datang</h2><p class="muted">Pilih layanan yang ingin Anda buka.</p>
- <div class="grid">
-  <button class="tile" onclick="openBooksAccess()">
-  <div class="emoji">📚</div>
-  <strong>BACA KITAB</strong>
-  <span>Kitab Arab, terjemahan, dan penjelasan dalam susunan bab dan subbab.</span>
-  </button>
-  <button class="tile" onclick="showPage('qa')"><div class="emoji">⚖️</div><strong>MATERI SOAL JAWAB</strong><span>Kajian masalah keislaman: Ibadah, Muamalah, dan Siyasah.</span></button>
- </div>
- <div class="card">
-  <div class="row">
-    <div>
-      <h3>Panel pengelola</h3>
-      <p class="muted">Khusus administrator Maktabah Digital.</p>
-    </div>
-    <button onclick="openMemberArea()">
-  Daftar / Login Anggota
+
+  <div style="
+    background:linear-gradient(135deg,#123d32,#23634c);
+    color:white;
+    padding:30px 20px;
+    border-radius:16px;
+    text-align:center;
+    margin-bottom:24px;
+  ">
+    <div style="font-size:48px;margin-bottom:10px;">📚</div>
+
+    <h1 style="margin:0;font-size:27px;letter-spacing:1px;">
+      MAKTABAH DIGITAL
+    </h1>
+
+    <h2 style="margin:12px 0;color:#f0dca8;font-size:23px;">
+      مكتبة رقمية
+    </h2>
+
+    <p style="margin:8px 0 0;color:#e5eee9;">
+      Menjelajahi Khazanah Keilmuan Islam
+    </p>
+
+    <p style="font-size:13px;color:#d5e5dc;margin-bottom:0;">
+      Baca · Pelajari · Pahami · Amalkan
+    </p>
+  </div>
+
+  <div style="text-align:center;margin-bottom:18px;">
+    <h2>Selamat Datang</h2>
+    <p class="muted">
+      Pusat pembelajaran dan perpustakaan Islam digital
+      untuk semua kalangan.
+    </p>
+  </div>
+
+  <h3 style="margin-bottom:12px;">Jelajahi Layanan</h3>
+
+  <div class="grid">
+
+    <button class="tile" onclick="openBooksAccess()">
+      <div class="emoji">📚</div>
+      <strong>BACA KITAB</strong>
+      <span>
+        Kitab Arab, terjemahan, dan penjelasan
+        dalam susunan bab dan subbab.
+      </span>
     </button>
 
-<button class="secondary" onclick="showPage('login')">
-  Login Admin
-</button>
+    <button class="tile" onclick="showPage('qa')">
+      <div class="emoji">⚖️</div>
+      <strong>MATERI SOAL JAWAB</strong>
+      <span>
+        Kajian masalah keislaman:
+        Ibadah, Muamalah, dan Siyasah.
+      </span>
+    </button>
+
   </div>
- </div>
+
+  <div class="card" style="margin-top:22px;">
+    <h3>👤 Area Keanggotaan</h3>
+    <p class="muted">
+      Daftar sebagai anggota untuk menikmati
+      layanan membaca kitab dan pemberitahuan materi terbaru.
+    </p>
+
+    <button onclick="openMemberArea()" style="width:100%;">
+      Daftar / Login Anggota
+    </button>
+
+    <p class="muted" style="text-align:center;margin:12px 0 5px;">
+      Khusus pengelola
+    </p>
+
+    <button class="secondary"
+      onclick="showPage('login')"
+      style="width:100%;">
+      Login Admin
+    </button>
+  </div>
+
+  <p class="muted" style="
+    text-align:center;
+    font-size:12px;
+    margin-top:25px;
+  ">
+    MAKTABAH DIGITAL · Khazanah Keilmuan Islam
+  </p>
+
 </section>
+
 
 <section id="books" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>📚 Baca Kitab</h2><input id="bookSearch" placeholder="Cari judul kitab..." oninput="filterBooks()"><div id="bookList"></div></section>
 <section id="reader" class="hidden"><button class="secondary" onclick="showPage('books')">← Daftar kitab</button><h2 id="readerTitle">Isi Kitab</h2><div id="readerContent"></div></section>
