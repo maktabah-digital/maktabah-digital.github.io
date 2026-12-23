@@ -1861,4 +1861,114 @@ window.addEventListener('load', () => {
   openMaterialFromNotification();
 });
 
+async function searchHome(){
+  const q = document.getElementById('homeSearch').value.trim();
+  const box = document.getElementById('homeSearchResults');
+
+  if(!q){
+    box.innerHTML = '<p class="muted">Masukkan kata yang ingin dicari.</p>';
+    return;
+  }
+
+  box.innerHTML = '<p class="muted">Sedang mencari...</p>';
+
+  const pattern = '%' + q + '%';
+
+  try {
+    const results = [];
+
+    const {data:booksData,error:booksError} = await db
+      .from('books')
+      .select('id,title')
+      .eq('is_published',true)
+      .ilike('title',pattern);
+
+    if(booksError) throw booksError;
+
+    (booksData || []).forEach(b => {
+      results.push({
+        type:'Kitab',
+        title:b.title,
+        detail:'Buka daftar bab',
+        action:`openBooksAccess()`
+      });
+    });
+
+    const {data:chapters,error:chaptersError} = await db
+      .from('chapters')
+      .select('id,title,book_id,books!inner(title)')
+      .eq('is_published',true)
+      .eq('books.is_published',true)
+      .ilike('title',pattern);
+
+    if(chaptersError) throw chaptersError;
+
+    (chapters || []).forEach(c => {
+      results.push({
+        type:'Bab',
+        title:c.title,
+        detail:'Kitab: ' + c.books.title,
+        action:`openBook(${c.book_id})`
+      });
+    });
+
+    const {data:materials,error:materialsError} = await db
+      .from('materials')
+      .select('id,title,arabic_text,translation,explanation,chapter_id,subchapter_id')
+      .eq('is_published',true)
+      .or(
+        `title.ilike.${pattern},arabic_text.ilike.${pattern},translation.ilike.${pattern},explanation.ilike.${pattern}`
+      );
+
+    if(materialsError) throw materialsError;
+
+    (materials || []).forEach(m => {
+      results.push({
+        type:'Materi Kitab',
+        title:m.title || 'Tanpa Judul',
+        detail:'Materi kitab',
+        action:`openMaterial(${m.id})`
+      });
+    });
+
+    const {data:questions,error:questionsError} = await db
+      .from('qa_questions')
+      .select('id,title,question')
+      .eq('is_published',true)
+      .or(`title.ilike.${pattern},question.ilike.${pattern}`);
+
+    if(questionsError) throw questionsError;
+
+    (questions || []).forEach(item => {
+      results.push({
+        type:'Soal Jawab',
+        title:item.title || item.question,
+        detail:'Pembahasan keislaman',
+        action:`openAnswer(${item.id})`
+      });
+    });
+
+    if(results.length === 0){
+      box.innerHTML = '<p class="muted">Tidak ditemukan hasil pencarian.</p>';
+      return;
+    }
+
+    box.innerHTML = '<h3>Hasil Pencarian (' + results.length + ')</h3>' +
+      results.map((item,index) => `
+        <div class="item">
+          <div>
+            <b>${esc(item.title)}</b>
+            <p class="muted">${esc(item.type)} · ${esc(item.detail)}</p>
+          </div>
+          <button onclick="${item.action}">Buka</button>
+        </div>
+      `).join('');
+
+  } catch(error) {
+    console.error(error);
+    box.innerHTML =
+      '<p class="muted">Pencarian gagal: ' + esc(error.message) + '</p>';
+  }
+}
+
 </script></body></html>
