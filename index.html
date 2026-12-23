@@ -1529,4 +1529,37 @@ async function activatePushNotifications() {
   }
 }
 
+async function testPushNotification() {
+  if (!confirm('Kirim notifikasi percobaan ke perangkat anggota yang sudah mengaktifkan notifikasi?')) {
+    return;
+  }
+
+  alert('Sedang mengirim notifikasi...');
+
+  const { data, error } = await db.functions.invoke('send-push', {
+    body: {
+      title: 'MAKTABAH DIGITAL',
+      body: 'Alhamdulillah, notifikasi MAKTABAH DIGITAL berhasil dikirim.',
+      url: 'https://maktabah-digital.github.io/'
+    }
+  });
+
+  if (error) {
+    alert('Pengiriman gagal: ' + error.message);
+    console.error(error);
+    return;
+  }
+
+  if (data && data.success) {
+    alert(
+      'Hasil pengiriman:\n' +
+      'Total perangkat: ' + data.total +
+      '\nBerhasil: ' + data.sent +
+      '\nGagal: ' + data.failed
+    );
+  } else {
+    alert('Pengiriman gagal: ' + JSON.stringify(data));
+  }
+}
+
 </script></body></html>
