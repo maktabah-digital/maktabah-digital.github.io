@@ -53,26 +53,37 @@ self.addEventListener("push", e => {
 });
 
 // Ketika notifikasi diketuk
-self.addEventListener("notificationclick", e => {
-  e.notification.close();
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
 
-  const url = new URL(
-    e.notification.data.url || "./",
-    self.location.origin
-  ).href;
+  event.waitUntil((async () => {
+    let url = new URL(
+      event.notification.data?.url || "./",
+      self.location.origin
+    );
 
-  e.waitUntil(
-    self.clients.matchAll({
+    // Pastikan halaman yang dibuka berasal dari website sendiri
+    if (url.origin !== self.location.origin) {
+      url = new URL("./", self.location.origin);
+    }
+
+    const clients = await self.clients.matchAll({
       type: "window",
       includeUncontrolled: true
-    }).then(clients => {
-      for (const client of clients) {
-        if (client.url.startsWith(self.location.origin)) {
-          return client.navigate(url).then(c => c.focus());
+    });
+
+    for (const client of clients) {
+      if (client.url.startsWith(self.location.origin)) {
+        try {
+          await client.navigate(url.href);
+          await client.focus();
+          return;
+        } catch (error) {
+          console.error("Gagal membuka halaman:", error);
         }
       }
+    }
 
-      return self.clients.openWindow(url);
-    })
-  );
+    await self.clients.openWindow(url.href);
+  })());
 });
