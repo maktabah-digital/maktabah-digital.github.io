@@ -1213,7 +1213,8 @@ async function addMaterial(){
         '\nMateri: ' + materialTitle +
         '\n\nMateri baru sudah tersedia. Silakan buka MAKTABAH DIGITAL untuk membacanya.';
 
-      const websiteUrl = 'https://maktabah-digital.github.io/';
+      const websiteUrl =
+  'https://maktabah-digital.github.io/?materi=' + material.id;
 
       // Simpan pemberitahuan di dalam website
       const {error: notificationError} = await db
