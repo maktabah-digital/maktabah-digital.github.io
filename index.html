@@ -1647,5 +1647,57 @@ async function testPushNotification() {
     alert('Pengiriman gagal: ' + JSON.stringify(data));
   }
 }
+// Membuka materi langsung dari tautan notifikasi
+async function openMaterialFromNotification(){
 
+  const params = new URLSearchParams(window.location.search);
+  const materialId = params.get('materi');
+
+  if(!materialId) return;
+
+  const {data:sessionData,error:sessionError} =
+    await db.auth.getSession();
+
+  if(sessionError || !sessionData.session){
+    alert('Silakan login sebagai anggota untuk membaca materi.');
+    showPage('memberAccess');
+    return;
+  }
+
+  const {data:material,error} = await db
+    .from('materials')
+    .select('id, title, chapter_id')
+    .eq('id', Number(materialId))
+    .eq('is_published', true)
+    .single();
+
+  if(error || !material){
+    alert('Materi tidak ditemukan atau belum diterbitkan.');
+    return;
+  }
+
+  const {data:chapter,error:chapterError} = await db
+    .from('chapters')
+    .select('id, book_id')
+    .eq('id', material.chapter_id)
+    .single();
+
+  if(chapterError || !chapter){
+    alert('Bab materi tidak ditemukan.');
+    return;
+  }
+
+  await loadBooks();
+
+  await openBook(chapter.book_id);
+
+  await openChapter(chapter.id);
+
+  await openMaterial(material.id);
+}
+
+window.addEventListener('load', () => {
+  openMaterialFromNotification();
+});
+</script></body></html>
 </script></body></html>
