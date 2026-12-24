@@ -1051,6 +1051,7 @@ function adminTab(id){
 }
 let editingSelectedHadithId = null;
 
+
 async function addSelectedHadith(){
 
   const title = document.getElementById('hadithTitle').value.trim();
@@ -1065,23 +1066,39 @@ async function addSelectedHadith(){
     return;
   }
 
-  const {error} = await db
-    .from('selected_hadiths')
-    .insert([{
-      title,
-      arabic,
-      translation,
-      source,
-      explanation,
-      is_published
-    }]);
+  const hadithData = {
+    title,
+    arabic,
+    translation,
+    source,
+    explanation,
+    is_published,
+    updated_at: new Date().toISOString()
+  };
 
-  if(error){
-    alert(error.message);
+  let result;
+
+  if(editingSelectedHadithId){
+    result = await db
+      .from('selected_hadiths')
+      .update(hadithData)
+      .eq('id',editingSelectedHadithId);
+  }else{
+    result = await db
+      .from('selected_hadiths')
+      .insert([hadithData]);
+  }
+
+  if(result.error){
+    alert(result.error.message);
     return;
   }
 
-  alert('Hadits berhasil disimpan.');
+  alert(editingSelectedHadithId
+    ? 'Hadits berhasil diperbarui.'
+    : 'Hadits berhasil disimpan.');
+
+  editingSelectedHadithId = null;
 
   document.getElementById('hadithTitle').value='';
   document.getElementById('hadithArabic').value='';
@@ -1092,6 +1109,7 @@ async function addSelectedHadith(){
 
   await loadAdminSelectedHadiths();
 }
+
 
 async function loadAdminSelectedHadiths(){
 
@@ -1119,9 +1137,57 @@ async function loadAdminSelectedHadiths(){
       <p>${esc(h.translation)}</p>
       <p class="muted">${esc(h.source || '')}</p>
       <p>${h.is_published ? 'Terbit' : 'Belum diterbitkan'}</p>
+      <div style="display:flex;gap:8px;">
+  <button onclick="editSelectedHadith(${h.id})">✏️ Edit</button>
+  <button class="secondary" onclick="deleteSelectedHadith(${h.id})">🗑 Hapus</button>
+</div>
     </div>
   `).join('');
                       }
+  function editSelectedHadith(id){
+
+  db.from('selected_hadiths')
+    .select('*')
+    .eq('id',id)
+    .single()
+    .then(({data,error})=>{
+
+      if(error){
+        alert(error.message);
+        return;
+      }
+
+      editingSelectedHadithId = id;
+
+      document.getElementById('hadithTitle').value = data.title;
+      document.getElementById('hadithArabic').value = data.arabic;
+      document.getElementById('hadithTranslation').value = data.translation;
+      document.getElementById('hadithSource').value = data.source || '';
+      document.getElementById('hadithExplanation').value = data.explanation || '';
+      document.getElementById('hadithPublish').checked = data.is_published;
+
+      alert('Hadits siap diedit. Silakan ubah isinya lalu simpan.');
+    });
+}
+
+async function deleteSelectedHadith(id){
+
+  if(!confirm('Yakin ingin menghapus hadits ini?')) return;
+
+  const {error} = await db
+    .from('selected_hadiths')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  alert('Hadits berhasil dihapus.');
+
+  await loadAdminSelectedHadiths();
+}
 async function loadAdmin(){
   let {data,error}=await db.from('books').select('*').order('title');
 
