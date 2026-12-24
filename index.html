@@ -440,6 +440,41 @@ Terbitkan materi
 <label><input id="qaPublish" type="checkbox" style="width:auto"> Terbitkan untuk pengunjung</label>
 <button onclick="addQuestion()">Simpan Soal Jawab</button></div>
   <div class="card"><h3>Daftar Soal Jawab</h3><div id="adminQAList"></div></div>
+   
+<div id="manageDailyMaterials" class="hidden">
+
+  <div class="card">
+    <h3>📰 Tambah Materi Harian</h3>
+
+    <label>Judul Materi</label>
+    <input id="dailyTitle" placeholder="Masukkan judul materi">
+
+    <label>Nama Penulis</label>
+    <input id="dailyAuthor" placeholder="Nama penulis">
+
+    <label>Isi Materi</label>
+    <textarea id="dailyContent" placeholder="Tuliskan isi materi harian..."></textarea>
+
+    <label>Alamat Gambar (opsional)</label>
+    <input id="dailyImage" placeholder="https://...">
+
+    <label>
+      <input id="dailyPublish" type="checkbox" style="width:auto">
+      Terbitkan untuk pengunjung
+    </label>
+
+    <button onclick="addDailyMaterial()">
+      Simpan Materi Harian
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Daftar Materi Harian</h3>
+    <div id="adminDailyMaterialList"></div>
+  </div>
+
+</div>
+
  </div><div id="manageMembers" class="hidden">
   <div class="card">
     <h3>Daftar Anggota MAKTABAH DIGITAL</h3>
