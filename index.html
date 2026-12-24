@@ -2164,4 +2164,68 @@ async function shareMaterial(){
   }
 }
 
+async function addDailyMaterial(){
+  const title = document.getElementById('dailyTitle').value.trim();
+  const author = document.getElementById('dailyAuthor').value.trim();
+  const content = document.getElementById('dailyContent').value.trim();
+  const image = document.getElementById('dailyImage').value.trim();
+  const isPublished = document.getElementById('dailyPublish').checked;
+
+  if(!title || !content){
+    alert('Judul dan isi materi wajib diisi.');
+    return;
+  }
+
+  const {error} = await db
+    .from('daily_materials')
+    .insert([{
+      title: title,
+      author: author,
+      content: content,
+      image_url: image,
+      is_published: isPublished
+    }]);
+
+  if(error){
+    alert('Gagal menyimpan materi: ' + error.message);
+    return;
+  }
+
+  alert('Materi Harian berhasil disimpan.');
+
+  document.getElementById('dailyTitle').value = '';
+  document.getElementById('dailyAuthor').value = '';
+  document.getElementById('dailyContent').value = '';
+  document.getElementById('dailyImage').value = '';
+  document.getElementById('dailyPublish').checked = false;
+
+  await loadAdminDailyMaterials();
+}
+
+async function loadAdminDailyMaterials(){
+  const box = document.getElementById('adminDailyMaterialList');
+
+  box.textContent = 'Memuat daftar materi...';
+
+  const {data,error} = await db
+    .from('daily_materials')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.textContent = error.message;
+    return;
+  }
+
+  box.innerHTML = (data || []).map(m => `
+    <div class="item">
+      <span>
+        <b>${esc(m.title)}</b><br>
+        ${esc(m.author || 'Tanpa nama penulis')}
+        ${m.is_published ? '🟢 Terbit' : '⚪ Draft'}
+      </span>
+    </div>
+  `).join('') || 'Belum ada materi harian.';
+}
+
 </script></body></html>
