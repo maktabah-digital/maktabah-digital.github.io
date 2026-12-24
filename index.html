@@ -29,55 +29,57 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <header><div class="arabic">مكتبة رقمية</div><h1>MAKTABAH DIGITAL</h1><p>Khazanah Keilmuan Islam · Kitab, Terjemahan, Syarah & Soal Jawab</p></header>
 <main>
 
+
 <section id="home">
 
+  <!-- HEADER UTAMA -->
   <div style="
-    background:linear-gradient(135deg,#123d32,#23634c);
+    background:linear-gradient(135deg,#103d30,#23664d);
     color:white;
     padding:30px 20px;
-    border-radius:16px;
+    border-radius:18px;
     text-align:center;
-    margin-bottom:24px;
+    margin-bottom:22px;
+    box-shadow:0 8px 22px rgba(16,61,48,.18);
   ">
-    <div style="font-size:48px;margin-bottom:10px;">📚</div>
 
-    <h1 style="margin:0;font-size:27px;letter-spacing:1px;">
+    <div style="font-size:42px;">📚</div>
+
+    <h1 style="font-size:27px;margin:8px 0;letter-spacing:1px;">
       MAKTABAH DIGITAL
     </h1>
 
-    <h2 style="margin:12px 0;color:#f0dca8;font-size:23px;">
+    <h2 style="color:#e9d7a5;margin:8px 0;">
       مكتبة رقمية
     </h2>
 
-    <p style="margin:8px 0 0;color:#e5eee9;">
+    <p style="font-size:15px;margin:12px 0 5px;">
       Menjelajahi Khazanah Keilmuan Islam
     </p>
 
-    <p style="font-size:13px;color:#d5e5dc;margin-bottom:0;">
-      Baca · Pelajari · Pahami · Amalkan
+    <p style="font-size:13px;color:#d8e8df;margin:0;">
+      Membaca, memahami, dan mengamalkan ilmu.
     </p>
+
   </div>
 
-  <div style="text-align:center;margin-bottom:18px;">
-    <h2>Selamat Datang</h2>
-    <p class="muted">
-      Pusat pembelajaran dan perpustakaan Islam digital
-      untuk semua kalangan.
-    </p>
-  </div>
+  <!-- PENCARIAN -->
+  <div class="card" style="margin-bottom:22px;">
 
-  <div class="card" style="margin:20px 0;">
-    <h3 style="margin-top:0;">🔎 Temukan Ilmu yang Anda Cari</h3>
+    <h3 style="margin-top:0;color:#18523e;">
+      🔎 Temukan Ilmu yang Anda Cari
+    </h3>
 
     <p class="muted">
       Cari kitab, materi, atau pembahasan keislaman.
     </p>
 
     <div style="display:flex;gap:8px;align-items:center;">
+
       <input
         type="search"
         id="homeSearch"
-        placeholder="Cari kitab atau materi..."
+        placeholder="Cari permasalahan atau materi..."
         style="flex:1;min-width:0;"
       >
 
@@ -86,53 +88,117 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         style="white-space:nowrap;">
         Cari
       </button>
+
     </div>
+
+    <div id="homeSearchResults" style="margin-top:15px;"></div>
+
   </div>
-<div id="homeSearchResults" style="margin-top:15px;"></div>
-  <h3 style="margin-bottom:12px;">Jelajahi Layanan</h3>
+
+  <!-- MENU PERPUSTAKAAN -->
+  <h2 style="color:#18523e;margin-bottom:5px;">
+    Jelajahi Perpustakaan
+  </h2>
+
+  <p class="muted" style="margin-top:0;">
+    Temukan berbagai sumber ilmu pengetahuan Islam.
+  </p>
 
   <div class="grid">
 
     <button class="tile" onclick="openBooksAccess()">
       <div class="emoji">📚</div>
       <strong>BACA KITAB</strong>
-      <span>
-        Kitab Arab, terjemahan, dan penjelasan
-        dalam susunan bab dan subbab.
-      </span>
+      <span>Khazanah kitab ulama</span>
     </button>
 
     <button class="tile" onclick="showPage('qa')">
       <div class="emoji">⚖️</div>
-      <strong>MATERI SOAL JAWAB</strong>
-      <span>
-        Kajian masalah keislaman:
-        Ibadah, Muamalah, dan Siyasah.
-      </span>
+      <strong>SOAL JAWAB</strong>
+      <span>Kajian hukum Islam</span>
     </button>
+
+    <div class="tile" style="text-align:center;">
+      <div class="emoji">📰</div>
+      <strong>MATERI HARIAN</strong>
+      <span>Artikel keislaman</span>
+      <small style="color:#a17b36;">Segera hadir</small>
+    </div>
+
+    <div class="tile" style="text-align:center;">
+      <div class="emoji">📖</div>
+      <strong>HADITS PILIHAN</strong>
+      <span>Hadits dan penjelasannya</span>
+      <small style="color:#a17b36;">Segera hadir</small>
+    </div>
 
   </div>
 
-  <div class="card" style="margin-top:22px;">
-    <h3>👤 Area Keanggotaan</h3>
-    <p class="muted">
-      Daftar sebagai anggota untuk menikmati
-      layanan membaca kitab dan pemberitahuan materi terbaru.
+  <!-- KALAM MUTIARA -->
+  <div style="
+    background:linear-gradient(135deg,#eee5cf,#f8f3e8);
+    border:1px solid #dfd0aa;
+    border-radius:17px;
+    padding:23px 16px;
+    margin-top:24px;
+    text-align:center;
+  ">
+
+    <div style="font-size:27px;">✨</div>
+
+    <h3 style="color:#18523e;margin:8px 0;">
+      Kalam Mutiara Hari Ini
+    </h3>
+
+    <div style="
+      font-size:29px;
+      color:#174b39;
+      font-weight:bold;
+      margin:18px 0;
+      direction:rtl;
+    ">
+      العِلْمُ نُورٌ
+    </div>
+
+    <p style="color:#385c4a;font-size:17px;">
+      Ilmu adalah cahaya.
     </p>
 
-    <button onclick="openMemberArea()" style="width:100%;">
+    <p style="font-size:11px;color:#777;">
+      Contoh kutipan, bukan atribusi kepada ulama tertentu.
+    </p>
+
+  </div>
+
+  <!-- AREA ANGGOTA -->
+  <div class="card" style="margin-top:22px;">
+
+    <h3 style="color:#18523e;margin-top:0;">
+      👤 Area Keanggotaan
+    </h3>
+
+    <p class="muted">
+      Bergabunglah untuk menikmati layanan membaca kitab
+      dan pemberitahuan materi terbaru.
+    </p>
+
+    <button
+      onclick="openMemberArea()"
+      style="width:100%;">
       Daftar / Login Anggota
     </button>
 
-    <p class="muted" style="text-align:center;margin:12px 0 5px;">
+    <p class="muted" style="text-align:center;margin:15px 0 7px;">
       Khusus pengelola
     </p>
 
-    <button class="secondary"
+    <button
+      class="secondary"
       onclick="showPage('login')"
       style="width:100%;">
       Login Admin
     </button>
+
   </div>
 
   <p class="muted" style="
@@ -144,6 +210,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </p>
 
 </section>
+
 
 
 <section id="books" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>📚 Baca Kitab</h2><input id="bookSearch" placeholder="Cari judul kitab..." oninput="filterBooks()"><div id="bookList"></div></section>
