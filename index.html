@@ -2578,6 +2578,9 @@ async function loadSelectedHadiths(){
     <div class="card" style="margin-bottom:15px;">
 
       <h3>${esc(h.title)}</h3>
+      <button onclick="shareSelectedHadith(${h.id})">
+  📤 Bagikan Hadits
+</button>
 
       <div style="
         direction:rtl;
@@ -2611,6 +2614,51 @@ async function loadSelectedHadiths(){
 
     </div>
   `).join('');
+}
+
+async function shareSelectedHadith(id){
+
+  const {data,error} = await db
+    .from('selected_hadiths')
+    .select('*')
+    .eq('id',id)
+    .eq('is_published',true)
+    .single();
+
+  if(error){
+    alert('Gagal mengambil hadits: ' + error.message);
+    return;
+  }
+
+  const title = data.title || 'Hadits Pilihan';
+
+  const text =
+    title + '\n\n' +
+    (data.arabic || '') + '\n\n' +
+    'Terjemahan:\n' + (data.translation || '') + '\n\n' +
+    'Sumber: ' + (data.source || '-') + '\n\n' +
+    'Penjelasan:\n' + (data.explanation || '-') + '\n\n' +
+    'MAKTABAH DIGITAL';
+
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title: title,
+        text: text
+      });
+    }catch(error){
+      if(error.name !== 'AbortError'){
+        alert('Gagal membagikan hadits.');
+      }
+    }
+  }else{
+    try{
+      await navigator.clipboard.writeText(text);
+      alert('Teks hadits berhasil disalin.');
+    }catch(error){
+      prompt('Salin teks hadits berikut:',text);
+    }
+  }
 }
 
   async function openDailyMaterial(id){
