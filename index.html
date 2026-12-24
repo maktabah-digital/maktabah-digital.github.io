@@ -954,7 +954,7 @@ async function loginMember(){
 async function logoutAdmin(){await db.auth.signOut();showPage('home')}
 
 function adminTab(id){
-  alert('Menu yang diklik: ' + id);
+  
   document.getElementById('manageBooks')
     .classList.toggle('hidden',id!=='manageBooks');
 
