@@ -221,7 +221,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 <section id="books" class="hidden"><button class="secondary" onclick="showPage('home')">← Beranda</button><h2>📚 Baca Kitab</h2><input id="bookSearch" placeholder="Cari judul kitab..." oninput="filterBooks()"><div id="bookList"></div></section>
 <section id="reader" class="hidden"><button class="secondary" onclick="showPage('books')">← Daftar kitab</button><h2 id="readerTitle">Isi Kitab</h2><div id="readerContent"></div></section>
+<section id="dailyMaterials" class="hidden">
 
+  <button class="secondary" onclick="showPage('home')">
+    ← Beranda
+  </button>
+
+  <h2>📰 Materi Harian</h2>
+
+  <p class="muted">
+    Artikel dan kajian keislaman.
+  </p>
+
+  <div id="dailyMaterialList"></div>
+
+</section>
 
 <section id="qa" class="hidden">
   <button class="secondary" onclick="showPage('home')">← Beranda</button>
@@ -492,7 +506,17 @@ const SUPABASE_URL='https://mgkmczzuvtxhrwyutkbt.supabase.co';
 const SUPABASE_KEY='sb_publishable_4yoqvVDuxa_wQ3V0YYg0jA_15CkEEFO';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let books=[],currentBook=null,currentChapter=null,currentSubchapter=null,categories=[],currentCategory=null;
-function showPage(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='books')loadBooks();if(id==='qa')loadCategories();if(id==='admin')loadAdmin();}
+function showPage(id){
+  document.querySelectorAll('main>section')
+    .forEach(s=>s.classList.add('hidden'));
+
+  document.getElementById(id).classList.remove('hidden');
+
+  if(id==='books')loadBooks();
+  if(id==='qa')loadCategories();
+  if(id==='admin')loadAdmin();
+  if(id==='dailyMaterials')loadDailyMaterials();
+}
 function msg(t){document.getElementById('adminMsg').textContent=t}
 async function loadBooks(){const {data,error}=await db.from('books').select('*').eq('is_published',true).order('sort_order').order('title');if(error){document.getElementById('bookList').textContent=error.message;return}books=data||[];renderBooks(books)}
 function renderBooks(rows){document.getElementById('bookList').innerHTML=rows.length?rows.map(b=>`<div class="card"><h3>${esc(b.title)}</h3><p class="muted">${esc(b.author||'')} ${b.description?'· '+esc(b.description):''}</p><button onclick="openBook(${b.id})">Buka kitab</button></div>`).join(''):'<p class="muted">Belum ada kitab yang diterbitkan.</p>'}
