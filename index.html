@@ -551,6 +551,7 @@ async function openSubchapter(id){
   });
 }
 
+
 async function openMaterial(id){
   const box=document.getElementById('readerContent');
   box.textContent='Memuat materi...';
@@ -573,6 +574,8 @@ async function openMaterial(id){
     currentSubchapter=m.subchapter_id;
   }
 
+  window.currentMaterialShare = m;
+
   const backButton = m.subchapter_id
     ? '<button class="secondary" onclick="openSubchapter('+Number(m.subchapter_id)+')">← Kembali ke daftar Materi</button>'
     : '<button class="secondary" onclick="openChapter('+Number(m.chapter_id)+')">← Kembali ke daftar Bab</button>';
@@ -581,11 +584,13 @@ async function openMaterial(id){
     backButton+
     '<div class="card">'+
     '<h3>'+esc(m.title)+'</h3>'+
+    '<button onclick="shareMaterial()">📤 Bagikan Materi</button>'+
     (m.arabic_text?'<div class="arabicText">'+esc(m.arabic_text)+'</div>':'')+
     (m.translation?'<h3>Terjemahan</h3><p>'+esc(m.translation).replace(/\n/g,'<br>')+'</p>':'')+
     (m.explanation?'<h3>Penjelasan / Syarah</h3><p>'+esc(m.explanation).replace(/\n/g,'<br>')+'</p>':'')+
     '</div>';
 }
+
 
 async function loadCategories(){let {data,error}=await db.from('qa_categories').select('*').order('sort_order');let el=document.getElementById('categoryList');if(error){el.textContent=error.message;return}categories=data||[];el.innerHTML=categories.map(c=>`<button class="tile" onclick="openCategory(${c.id})"><div class="emoji">${c.slug==='ibadah'?'🕌':c.slug==='muamalah'?'🤝':'🏛️'}</div><strong>${esc(c.name.toUpperCase())}</strong><span>${esc(c.description||'Lihat pembahasan')}</span></button>`).join('')}
 
