@@ -2401,20 +2401,6 @@ async function searchHome(){
     });
 
 
-    const {data:questions,error:questionsError} =
-      await questionsQuery;
-
-    if(questionsError) throw questionsError;
-
-    (questions || []).forEach(item => {
-      results.push({
-        type:'Soal Jawab',
-        title:item.title || item.question,
-        detail:'Pembahasan hukum dan keislaman',
-        action:`openAnswer(${item.id})`
-      });
-    });
-
 
     // 6. PENCARIAN MATERI HARIAN
     let dailyQuery = db
