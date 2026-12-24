@@ -130,12 +130,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <span>Artikel keislaman</span>
     </button>
 
-    <div class="tile" style="text-align:center;">
-      <div class="emoji">📖</div>
-      <strong>HADITS PILIHAN</strong>
-      <span>Hadits dan penjelasannya</span>
-      <small style="color:#a17b36;">Segera hadir</small>
-    </div>
+    <button class="tile" onclick="showPage('selectedHadiths')" style="text-align:center;">
+  <div class="emoji">📖</div>
+  <strong>HADITS PILIHAN</strong>
+  <span>Hadits dan penjelasannya</span>
+    </button>
 
   </div>
 
@@ -241,6 +240,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
     <div id="dailyMaterialDetailContent" class="card"></div>
   </div>
+
+</section>
+<section id="selectedHadiths" class="hidden">
+
+  <button class="secondary" onclick="showPage('home')">
+    ← Beranda
+  </button>
+
+  <h2>📖 Hadits Pilihan</h2>
+
+  <p class="muted">
+    Kumpulan hadits pilihan beserta terjemahan dan penjelasannya.
+  </p>
+
+  <div id="selectedHadithList"></div>
 
 </section>
 
@@ -561,6 +575,7 @@ function showPage(id){
   if(id==='qa')loadCategories();
   if(id==='admin')loadAdmin();
   if(id==='dailyMaterials')loadDailyMaterials();
+  if(id==='selectedHadiths')loadSelectedHadiths();
 }
 function msg(t){document.getElementById('adminMsg').textContent=t}
 async function loadBooks(){const {data,error}=await db.from('books').select('*').eq('is_published',true).order('sort_order').order('title');if(error){document.getElementById('bookList').textContent=error.message;return}books=data||[];renderBooks(books)}
@@ -2536,6 +2551,68 @@ async function loadDailyMaterials(){
     </div>
   `).join('') || '<p>Belum ada materi harian yang diterbitkan.</p>';
 }
+  
+async function loadSelectedHadiths(){
+
+  const box = document.getElementById('selectedHadithList');
+
+  box.textContent = 'Memuat Hadits Pilihan...';
+
+  const {data,error} = await db
+    .from('selected_hadiths')
+    .select('*')
+    .eq('is_published',true)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.textContent = 'Gagal memuat hadits: ' + error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent = 'Belum ada Hadits Pilihan yang diterbitkan.';
+    return;
+  }
+
+  box.innerHTML = data.map(h => `
+    <div class="card" style="margin-bottom:15px;">
+
+      <h3>${esc(h.title)}</h3>
+
+      <div style="
+        direction:rtl;
+        text-align:right;
+        font-size:25px;
+        line-height:2;
+        margin:18px 0;
+      ">
+        ${esc(h.arabic)}
+      </div>
+
+      <h4>Terjemahan</h4>
+
+      <p style="line-height:1.8;">
+        ${esc(h.translation)}
+      </p>
+
+      ${h.source ? `
+        <p class="muted">
+          <b>Sumber:</b> ${esc(h.source)}
+        </p>
+      ` : ''}
+
+      ${h.explanation ? `
+        <hr>
+        <h4>Penjelasan / Syarah</h4>
+        <p style="line-height:1.8;white-space:pre-wrap;">
+          ${esc(h.explanation)}
+        </p>
+      ` : ''}
+
+    </div>
+  `).join('');
+}
+
   async function openDailyMaterial(id){
   const list = document.getElementById('dailyMaterialList');
   const detail = document.getElementById('dailyMaterialDetail');
