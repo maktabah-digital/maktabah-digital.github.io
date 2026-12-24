@@ -388,6 +388,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <button onclick="adminTab('manageDailyMaterials')">
   📰 Kelola Materi Harian
   </button>
+  <button onclick="adminTab('manageHadiths')">
+  📖 Kelola Hadits Pilihan
+  </button>
   <button onclick="adminTab('manageMembers')">Kelola Anggota</button>
   <button onclick="showPage('books')">📚 Baca Kitab</button>
   <button onclick="showPage('qa')">📖 Baca Soal Jawab</button>
@@ -495,6 +498,41 @@ Terbitkan materi
   </div>
 
 </div>
+
+ </div><div id="manageHadiths" class="hidden">
+
+  <div class="card">
+    <h3>📖 Tambah Hadits Pilihan</h3>
+
+    <label>Judul Hadits</label>
+    <input id="hadithTitle" placeholder="Masukkan judul hadits">
+
+    <label>Teks Arab</label>
+    <textarea id="hadithArabic" placeholder="Tuliskan teks hadits Arab..."></textarea>
+
+    <label>Terjemahan</label>
+    <textarea id="hadithTranslation" placeholder="Tuliskan terjemahan hadits..."></textarea>
+
+    <label>Sumber Hadits</label>
+    <input id="hadithSource" placeholder="Contoh: HR. Bukhari">
+
+    <label>Penjelasan / Syarah</label>
+    <textarea id="hadithExplanation" placeholder="Tuliskan penjelasan hadits..."></textarea>
+
+    <label>
+      <input id="hadithPublish" type="checkbox" style="width:auto">
+      Terbitkan untuk pengunjung
+    </label>
+
+    <button onclick="addSelectedHadith()">
+      Simpan Hadits
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Daftar Hadits Pilihan</h3>
+    <div id="adminHadithList"></div>
+  </div>
 
  </div><div id="manageMembers" class="hidden">
   <div class="card">
@@ -994,6 +1032,8 @@ function adminTab(id){
 
   document.getElementById('manageDailyMaterials')
     .classList.toggle('hidden',id!=='manageDailyMaterials');
+  document.getElementById('manageHadiths')
+  .classList.toggle('hidden',id!=='manageHadiths');
 
   document.getElementById('manageMembers')
     .classList.toggle('hidden',id!=='manageMembers');
@@ -1005,8 +1045,83 @@ function adminTab(id){
   if(id==='manageDailyMaterials'){
     loadAdminDailyMaterials();
   }
+  if(id==='manageHadiths'){
+  loadAdminSelectedHadiths();
+  }
+}
+let editingSelectedHadithId = null;
+
+async function addSelectedHadith(){
+
+  const title = document.getElementById('hadithTitle').value.trim();
+  const arabic = document.getElementById('hadithArabic').value.trim();
+  const translation = document.getElementById('hadithTranslation').value.trim();
+  const source = document.getElementById('hadithSource').value.trim();
+  const explanation = document.getElementById('hadithExplanation').value.trim();
+  const is_published = document.getElementById('hadithPublish').checked;
+
+  if(!title || !arabic || !translation){
+    alert('Judul, teks Arab, dan terjemahan wajib diisi.');
+    return;
+  }
+
+  const {error} = await db
+    .from('selected_hadiths')
+    .insert([{
+      title,
+      arabic,
+      translation,
+      source,
+      explanation,
+      is_published
+    }]);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  alert('Hadits berhasil disimpan.');
+
+  document.getElementById('hadithTitle').value='';
+  document.getElementById('hadithArabic').value='';
+  document.getElementById('hadithTranslation').value='';
+  document.getElementById('hadithSource').value='';
+  document.getElementById('hadithExplanation').value='';
+  document.getElementById('hadithPublish').checked=false;
+
+  await loadAdminSelectedHadiths();
 }
 
+async function loadAdminSelectedHadiths(){
+
+  const box = document.getElementById('adminHadithList');
+  box.textContent = 'Memuat daftar hadits...';
+
+  const {data,error} = await db
+    .from('selected_hadiths')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent = 'Belum ada hadits.';
+    return;
+  }
+
+  box.innerHTML = data.map(h => `
+    <div class="card">
+      <h3>${esc(h.title)}</h3>
+      <p>${esc(h.translation)}</p>
+      <p class="muted">${esc(h.source || '')}</p>
+      <p>${h.is_published ? 'Terbit' : 'Belum diterbitkan'}</p>
+    </div>
+  `).join('');
+                      }
 async function loadAdmin(){
   let {data,error}=await db.from('books').select('*').order('title');
 
