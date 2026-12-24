@@ -914,6 +914,7 @@ async function loginMember(){
 }
 
 async function logoutAdmin(){await db.auth.signOut();showPage('home')}
+
 function adminTab(id){
   document.getElementById('manageBooks')
     .classList.toggle('hidden',id!=='manageBooks');
@@ -921,13 +922,21 @@ function adminTab(id){
   document.getElementById('manageQA')
     .classList.toggle('hidden',id!=='manageQA');
 
+  document.getElementById('manageDailyMaterials')
+    .classList.toggle('hidden',id!=='manageDailyMaterials');
+
   document.getElementById('manageMembers')
     .classList.toggle('hidden',id!=='manageMembers');
 
   if(id==='manageMembers'){
     loadAdminMembers();
   }
+
+  if(id==='manageDailyMaterials'){
+    loadAdminDailyMaterials();
+  }
 }
+
 async function loadAdmin(){
   let {data,error}=await db.from('books').select('*').order('title');
 
