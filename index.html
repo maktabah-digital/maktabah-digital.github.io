@@ -2377,16 +2377,23 @@ async function loadDailyMaterials(){
   contentBox.innerHTML = `
     ${data.image_url ? `<img src="${esc(data.image_url)}" style="width:100%;border-radius:12px;margin-bottom:15px;">` : ''}
     <h2>${esc(data.title)}</h2>
+
     <button onclick="shareDailyMaterial()">
-  📤 Bagikan Artikel
-</button>
+      📤 Bagikan Artikel
+    </button>
+
     <p class="muted">${esc(data.author || 'Tanpa nama penulis')}</p>
+
     <div style="white-space:pre-wrap;line-height:1.8;">${esc(data.content)}</div>
   `;
 
   list.classList.add('hidden');
   detail.classList.remove('hidden');
-}
+
+  const newUrl = new URL(window.location.href);
+  newUrl.searchParams.set('daily',id);
+  history.replaceState(null,'',newUrl);
+  }
 
 function backToDailyList(){
   document.getElementById('dailyMaterialDetail').classList.add('hidden');
@@ -2423,4 +2430,19 @@ async function shareDailyMaterial(){
     }
   }
 }
+  window.addEventListener('load', function(){
+
+  const dailyId = new URLSearchParams(
+    window.location.search
+  ).get('daily');
+
+  if(dailyId && /^\d+$/.test(dailyId)){
+
+    showPage('dailyMaterials');
+
+    openDailyMaterial(dailyId);
+
+  }
+
+});
 </script></body></html>
