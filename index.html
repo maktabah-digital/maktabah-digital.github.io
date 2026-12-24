@@ -2374,16 +2374,32 @@ async function searchHome(){
 
 
 
+    
     // 5. PENCARIAN SOAL JAWAB
     let questionsQuery = db
       .from('qa_questions')
-      .select('id,title,question,answer,dalil,ulama,conclusion')
+      .select('id,title,question,answer,quran_hadith,scholarly_views,conclusion')
       .eq('is_published',true);
 
     questionsQuery = addWordFilters(
-  questionsQuery,
-  ['title','question','answer','quran_hadith','scholarly_views','conclusion']
-);
+      questionsQuery,
+      ['title','question','answer','quran_hadith','scholarly_views','conclusion']
+    );
+
+    const {data:questions,error:questionsError} =
+      await questionsQuery;
+
+    if(questionsError) throw questionsError;
+
+    (questions || []).forEach(item => {
+      results.push({
+        type:'Soal Jawab',
+        title:item.title || item.question,
+        detail:'Pembahasan hukum dan keislaman',
+        action:`openAnswer(${item.id})`
+      });
+    });
+
 
     const {data:questions,error:questionsError} =
       await questionsQuery;
