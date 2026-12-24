@@ -2009,4 +2009,39 @@ async function searchHome(){
 }
 
 
+async function shareMaterial(){
+  const m = window.currentMaterialShare;
+
+  if(!m){
+    alert('Materi belum tersedia untuk dibagikan.');
+    return;
+  }
+
+  const shareUrl =
+    'https://maktabah-digital.github.io/?materi=' + m.id;
+
+  const shareText =
+    'Mari baca materi kitab: ' + m.title +
+    '\n\nMAKTABAH DIGITAL\n' + shareUrl;
+
+  try {
+    if(navigator.share){
+      await navigator.share({
+        title: m.title,
+        text: shareText,
+        url: shareUrl
+      });
+    } else if(navigator.clipboard){
+      await navigator.clipboard.writeText(shareText);
+      alert('Tautan materi berhasil disalin. Silakan bagikan.');
+    } else {
+      prompt('Salin tautan materi berikut:', shareUrl);
+    }
+  } catch(error) {
+    if(error.name !== 'AbortError'){
+      alert('Gagal membagikan materi: ' + error.message);
+    }
+  }
+}
+
 </script></body></html>
