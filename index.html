@@ -2552,15 +2552,16 @@ async function loadDailyMaterials(){
   `).join('') || '<p>Belum ada materi harian yang diterbitkan.</p>';
 }
   
+
 async function loadSelectedHadiths(){
 
   const box = document.getElementById('selectedHadithList');
 
-  box.textContent = 'Memuat Hadits Pilihan...';
+  box.textContent = 'Memuat daftar Hadits Pilihan...';
 
   const {data,error} = await db
     .from('selected_hadiths')
-    .select('*')
+    .select('id,title')
     .eq('is_published',true)
     .order('created_at',{ascending:false});
 
@@ -2574,13 +2575,50 @@ async function loadSelectedHadiths(){
     return;
   }
 
-  box.innerHTML = data.map(h => `
-    <div class="card" style="margin-bottom:15px;">
+  box.innerHTML = data.map((h,index) => `
+    <div class="card" style="margin-bottom:12px;">
 
-      <h3>${esc(h.title)}</h3>
-      <button onclick="shareSelectedHadith(${h.id})">
-  📤 Bagikan Hadits
-</button>
+      <button
+        class="secondary"
+        style="width:100%;text-align:left;padding:15px;"
+        onclick="openSelectedHadith(${h.id})">
+
+        📖 ${index+1}. ${esc(h.title)}
+
+      </button>
+
+    </div>
+  `).join('');
+}
+
+
+async function openSelectedHadith(id){
+
+  const box = document.getElementById('selectedHadithList');
+
+  box.textContent = 'Memuat isi hadits...';
+
+  const {data,error} = await db
+    .from('selected_hadiths')
+    .select('*')
+    .eq('id',id)
+    .eq('is_published',true)
+    .single();
+
+  if(error){
+    box.textContent = 'Gagal membuka hadits: ' + error.message;
+    return;
+  }
+
+  box.innerHTML = `
+
+    <button class="secondary" onclick="loadSelectedHadiths()">
+      ← Kembali ke Daftar Hadits
+    </button>
+
+    <div class="card" style="margin-top:15px;">
+
+      <h3>${esc(data.title)}</h3>
 
       <div style="
         direction:rtl;
@@ -2589,32 +2627,39 @@ async function loadSelectedHadiths(){
         line-height:2;
         margin:18px 0;
       ">
-        ${esc(h.arabic)}
+        ${esc(data.arabic)}
       </div>
 
       <h4>Terjemahan</h4>
 
       <p style="line-height:1.8;">
-        ${esc(h.translation)}
+        ${esc(data.translation)}
       </p>
 
-      ${h.source ? `
+      ${data.source ? `
         <p class="muted">
-          <b>Sumber:</b> ${esc(h.source)}
+          <b>Sumber:</b> ${esc(data.source)}
         </p>
       ` : ''}
 
-      ${h.explanation ? `
+      ${data.explanation ? `
         <hr>
         <h4>Penjelasan / Syarah</h4>
         <p style="line-height:1.8;white-space:pre-wrap;">
-          ${esc(h.explanation)}
+          ${esc(data.explanation)}
         </p>
       ` : ''}
 
+      <hr>
+
+      <button onclick="shareSelectedHadith(${data.id})">
+        📤 Bagikan Hadits
+      </button>
+
     </div>
-  `).join('');
+  `;
 }
+
 
 async function shareSelectedHadith(id){
 
