@@ -2377,6 +2377,9 @@ async function loadDailyMaterials(){
   contentBox.innerHTML = `
     ${data.image_url ? `<img src="${esc(data.image_url)}" style="width:100%;border-radius:12px;margin-bottom:15px;">` : ''}
     <h2>${esc(data.title)}</h2>
+    <button onclick="shareDailyMaterial()">
+  📤 Bagikan Artikel
+</button>
     <p class="muted">${esc(data.author || 'Tanpa nama penulis')}</p>
     <div style="white-space:pre-wrap;line-height:1.8;">${esc(data.content)}</div>
   `;
@@ -2388,5 +2391,36 @@ async function loadDailyMaterials(){
 function backToDailyList(){
   document.getElementById('dailyMaterialDetail').classList.add('hidden');
   document.getElementById('dailyMaterialList').classList.remove('hidden');
+}
+async function shareDailyMaterial(){
+  const title = document.querySelector(
+    '#dailyMaterialDetailContent h2'
+  )?.textContent || 'Materi Harian';
+
+  const url = window.location.href;
+
+  const text = title +
+    '\n\nBaca di MAKTABAH DIGITAL:\n' + url;
+
+  if(navigator.share){
+    try{
+      await navigator.share({
+        title: title,
+        text: text,
+        url: url
+      });
+    }catch(error){
+      if(error.name !== 'AbortError'){
+        alert('Gagal membagikan artikel.');
+      }
+    }
+  }else{
+    try{
+      await navigator.clipboard.writeText(text);
+      alert('Tautan artikel berhasil disalin.');
+    }catch(error){
+      prompt('Salin teks berikut:',text);
+    }
+  }
 }
 </script></body></html>
