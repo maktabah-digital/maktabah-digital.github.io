@@ -124,12 +124,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <span>Kajian hukum Islam</span>
     </button>
 
-    <div class="tile" style="text-align:center;">
-      <div class="emoji">📰</div>
-      <strong>MATERI HARIAN</strong>
-      <span>Artikel keislaman</span>
-      <small style="color:#a17b36;">Segera hadir</small>
-    </div>
+    <button class="tile" onclick="showPage('dailyMaterials')" style="text-align:center;">
+  <div class="emoji">📰</div>
+  <strong>MATERI HARIAN</strong>
+  <span>Artikel keislaman</span>
+    </button>
 
     <div class="tile" style="text-align:center;">
       <div class="emoji">📖</div>
@@ -233,7 +232,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     Artikel dan kajian keislaman.
   </p>
 
-  <div id="dailyMaterialList"></div>
+    <div id="dailyMaterialList"></div>
+
+  <div id="dailyMaterialDetail" class="hidden">
+    <button class="secondary" onclick="backToDailyList()">
+      ← Kembali ke daftar materi
+    </button>
+
+    <div id="dailyMaterialDetailContent" class="card"></div>
+  </div>
 
 </section>
 
@@ -2252,5 +2259,64 @@ async function loadAdminDailyMaterials(){
     </div>
   `).join('') || 'Belum ada materi harian.';
 }
+async function loadDailyMaterials(){
+  const box = document.getElementById('dailyMaterialList');
 
+  box.textContent = 'Memuat materi harian...';
+
+  const {data,error} = await db
+    .from('daily_materials')
+    .select('id,title,content,image_url,author,created_at')
+    .eq('is_published',true)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.textContent = 'Gagal memuat materi: ' + error.message;
+    return;
+  }
+
+  box.innerHTML = (data || []).map(m => `
+    <div class="card">
+      <h3>${esc(m.title)}</h3>
+      <p class="muted">${esc(m.author || 'Tanpa nama penulis')}</p>
+      <button onclick="openDailyMaterial(${m.id})">
+        Baca selengkapnya
+      </button>
+    </div>
+  `).join('') || '<p>Belum ada materi harian yang diterbitkan.</p>';
+}
+  async function openDailyMaterial(id){
+  const list = document.getElementById('dailyMaterialList');
+  const detail = document.getElementById('dailyMaterialDetail');
+  const contentBox = document.getElementById('dailyMaterialDetailContent');
+
+  contentBox.textContent = 'Memuat artikel...';
+
+  const {data,error} = await db
+    .from('daily_materials')
+    .select('*')
+    .eq('id',id)
+    .eq('is_published',true)
+    .single();
+
+  if(error){
+    contentBox.textContent = 'Gagal membuka artikel: ' + error.message;
+    return;
+  }
+
+  contentBox.innerHTML = `
+    ${data.image_url ? `<img src="${esc(data.image_url)}" style="width:100%;border-radius:12px;margin-bottom:15px;">` : ''}
+    <h2>${esc(data.title)}</h2>
+    <p class="muted">${esc(data.author || 'Tanpa nama penulis')}</p>
+    <div style="white-space:pre-wrap;line-height:1.8;">${esc(data.content)}</div>
+  `;
+
+  list.classList.add('hidden');
+  detail.classList.remove('hidden');
+}
+
+function backToDailyList(){
+  document.getElementById('dailyMaterialDetail').classList.add('hidden');
+  document.getElementById('dailyMaterialList').classList.remove('hidden');
+}
 </script></body></html>
