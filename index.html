@@ -2195,7 +2195,29 @@ async function shareMaterial(){
     }
   }
 }
+let editingDailyMaterialId = null;
+async function editDailyMaterial(id){
+  const {data,error} = await db
+    .from('daily_materials')
+    .select('*')
+    .eq('id',id)
+    .single();
 
+  if(error){
+    alert('Gagal mengambil materi: ' + error.message);
+    return;
+  }
+
+  document.getElementById('dailyTitle').value = data.title;
+  document.getElementById('dailyAuthor').value = data.author || '';
+  document.getElementById('dailyContent').value = data.content;
+  document.getElementById('dailyImage').value = data.image_url || '';
+  document.getElementById('dailyPublish').checked = data.is_published;
+
+  editingDailyMaterialId = id;
+
+  alert('Materi siap diedit. Silakan ubah isinya, lalu tekan tombol Simpan Materi.');
+}
 async function addDailyMaterial(){
   const title = document.getElementById('dailyTitle').value.trim();
   const author = document.getElementById('dailyAuthor').value.trim();
@@ -2208,22 +2230,41 @@ async function addDailyMaterial(){
     return;
   }
 
-  const {error} = await db
-    .from('daily_materials')
-    .insert([{
-      title: title,
-      author: author,
-      content: content,
-      image_url: image,
-      is_published: isPublished
-    }]);
+  const material = {
+    title: title,
+    author: author,
+    content: content,
+    image_url: image,
+    is_published: isPublished
+  };
+
+  let error;
+
+  if(editingDailyMaterialId !== null){
+    const result = await db
+      .from('daily_materials')
+      .update(material)
+      .eq('id',editingDailyMaterialId);
+
+    error = result.error;
+  }else{
+    const result = await db
+      .from('daily_materials')
+      .insert([material]);
+
+    error = result.error;
+  }
 
   if(error){
     alert('Gagal menyimpan materi: ' + error.message);
     return;
   }
 
-  alert('Materi Harian berhasil disimpan.');
+  alert(editingDailyMaterialId !== null
+    ? 'Materi berhasil diperbarui.'
+    : 'Materi Harian berhasil disimpan.');
+
+  editingDailyMaterialId = null;
 
   document.getElementById('dailyTitle').value = '';
   document.getElementById('dailyAuthor').value = '';
@@ -2253,11 +2294,40 @@ async function loadAdminDailyMaterials(){
     <div class="item">
       <span>
         <b>${esc(m.title)}</b><br>
-        ${esc(m.author || 'Tanpa nama penulis')}
+        ${esc(m.author || 'Tanpa nama penulis')}<br>
         ${m.is_published ? '🟢 Terbit' : '⚪ Draft'}
       </span>
+
+      <div style="margin-top:10px;">
+        <button onclick="editDailyMaterial(${m.id})">
+          ✏️ Edit
+        </button>
+
+        <button class="secondary" onclick="deleteDailyMaterial(${m.id})">
+          🗑️ Hapus
+        </button>
+      </div>
     </div>
   `).join('') || 'Belum ada materi harian.';
+}
+async function deleteDailyMaterial(id){
+  const yakin = confirm('Yakin ingin menghapus materi harian ini?');
+
+  if(!yakin)return;
+
+  const {error} = await db
+    .from('daily_materials')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    alert('Gagal menghapus materi: ' + error.message);
+    return;
+  }
+
+  alert('Materi berhasil dihapus.');
+
+  await loadAdminDailyMaterials();
 }
 async function loadDailyMaterials(){
   const box = document.getElementById('dailyMaterialList');
