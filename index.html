@@ -739,7 +739,8 @@ async function openSubchapter(id){
     btn.className='secondary';
     btn.style.width='100%';
     btn.style.textAlign='left';
-    btn.textContent='📄 '+m.title;
+    btn.textContent='📄 '+m.title;async function openDailyMaterial
+      
     btn.onclick=()=>openMaterial(m.id);
     item.appendChild(btn);
     box.appendChild(item);
@@ -2215,6 +2216,7 @@ window.addEventListener('load', () => {
 });
 
 
+
 async function searchHome(){
   const q = document.getElementById('homeSearch').value.trim();
   const box = document.getElementById('homeSearchResults');
@@ -2224,10 +2226,29 @@ async function searchHome(){
     return;
   }
 
-  box.innerHTML = '<p class="muted">Sedang mencari...</p>';
+  box.innerHTML = '<p class="muted">Sedang mencari seluruh koleksi...</p>';
 
-  const words = q.split(/\s+/).filter(Boolean);
+  // Bersihkan tanda baca dan kata tanya umum
+  const words = q.toLowerCase()
+    .replace(/[?!.,;:()[\]{}"'`]/g,' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter(word => ![
+      'apa','bagaimana','mengapa','kenapa',
+      'tolong','carikan','jelaskan','jelaskanlah'
+    ].includes(word));
+
+  if(!words.length){
+    box.innerHTML = '<p class="muted">Masukkan kata kunci yang lebih spesifik.</p>';
+    return;
+  }
+
   const results = [];
+
+  function matchesWords(text){
+    const value = (text || '').toLowerCase();
+    return words.every(word => value.includes(word));
+  }
 
   function addWordFilters(query, fields){
     words.forEach(word => {
@@ -2235,13 +2256,17 @@ async function searchHome(){
       const filters = fields.map(field =>
         `${field}.ilike.${pattern}`
       ).join(',');
+
       query = query.or(filters);
     });
+
     return query;
   }
 
   try {
-    let {data:booksData,error:booksError} = await db
+
+    // 1. PENCARIAN JUDUL KITAB
+    const {data:booksData,error:booksError} = await db
       .from('books')
       .select('id,title')
       .eq('is_published',true);
@@ -2249,9 +2274,7 @@ async function searchHome(){
     if(booksError) throw booksError;
 
     (booksData || []).filter(b =>
-      words.every(word =>
-        (b.title || '').toLowerCase().includes(word.toLowerCase())
-      )
+      matchesWords(b.title)
     ).forEach(b => {
       results.push({
         type:'Kitab',
@@ -2261,7 +2284,9 @@ async function searchHome(){
       });
     });
 
-    let {data:chapters,error:chaptersError} = await db
+
+    // 2. PENCARIAN BAB
+    const {data:chapters,error:chaptersError} = await db
       .from('chapters')
       .select('id,title,book_id,books!inner(title)')
       .eq('is_published',true)
@@ -2270,9 +2295,7 @@ async function searchHome(){
     if(chaptersError) throw chaptersError;
 
     (chapters || []).filter(c =>
-      words.every(word =>
-        (c.title || '').toLowerCase().includes(word.toLowerCase())
-      )
+      matchesWords(c.title)
     ).forEach(c => {
       results.push({
         type:'Bab',
@@ -2282,6 +2305,49 @@ async function searchHome(){
       });
     });
 
+
+    
+    // 3. PENCARIAN SUBBAB YANG MEMILIKI MATERI TERBIT
+    const {data:publishedMaterials,error:publishedMaterialsError} = await db
+      .from('materials')
+      .select('subchapter_id')
+      .eq('is_published',true);
+
+    if(publishedMaterialsError) throw publishedMaterialsError;
+
+    const publishedSubchapterIds = [
+      ...new Set(
+        (publishedMaterials || [])
+          .map(m => m.subchapter_id)
+          .filter(Boolean)
+      )
+    ];
+
+    let subchapters = [];
+
+    if(publishedSubchapterIds.length){
+      const {data,error} = await db
+        .from('subchapters')
+        .select('id,title,chapter_id')
+        .in('id',publishedSubchapterIds);
+
+      if(error) throw error;
+
+      subchapters = data || [];
+    }
+
+    subchapters.filter(s =>
+      matchesWords(s.title)
+    ).forEach(s => {
+      results.push({
+        type:'Subbab',
+        title:s.title,
+        detail:'Daftar materi yang sudah diterbitkan',
+        action:`openSubchapter(${s.id})`
+      });
+    });
+
+    // 4. PENCARIAN ISI MATERI KITAB
     let materialsQuery = db
       .from('materials')
       .select('id,title,arabic_text,translation,explanation')
@@ -2301,20 +2367,23 @@ async function searchHome(){
       results.push({
         type:'Materi Kitab',
         title:m.title || 'Tanpa Judul',
-        detail:'Materi kitab',
+        detail:'Isi materi kitab',
         action:`openMaterial(${m.id})`
       });
     });
 
+
+
+    // 5. PENCARIAN SOAL JAWAB
     let questionsQuery = db
       .from('qa_questions')
-      .select('id,title,question')
+      .select('id,title,question,answer,dalil,ulama,conclusion')
       .eq('is_published',true);
 
     questionsQuery = addWordFilters(
-      questionsQuery,
-      ['title','question']
-    );
+  questionsQuery,
+  ['title','question','answer','quran_hadith','scholarly_views','conclusion']
+);
 
     const {data:questions,error:questionsError} =
       await questionsQuery;
@@ -2325,14 +2394,68 @@ async function searchHome(){
       results.push({
         type:'Soal Jawab',
         title:item.title || item.question,
-        detail:'Pembahasan keislaman',
+        detail:'Pembahasan hukum dan keislaman',
         action:`openAnswer(${item.id})`
       });
     });
 
+
+    // 6. PENCARIAN MATERI HARIAN
+    let dailyQuery = db
+      .from('daily_materials')
+      .select('id,title,content,author')
+      .eq('is_published',true);
+
+    dailyQuery = addWordFilters(
+      dailyQuery,
+      ['title','content','author']
+    );
+
+    const {data:daily,error:dailyError} =
+      await dailyQuery;
+
+    if(dailyError) throw dailyError;
+
+    (daily || []).forEach(item => {
+      results.push({
+        type:'Materi Harian',
+        title:item.title,
+        detail:'Artikel keislaman',
+        action:`openDailyMaterial(${item.id})`
+      });
+    });
+
+
+    // 7. PENCARIAN HADITS PILIHAN
+    let hadithQuery = db
+      .from('selected_hadiths')
+      .select('id,title,arabic,translation,source,explanation')
+      .eq('is_published',true);
+
+    hadithQuery = addWordFilters(
+      hadithQuery,
+      ['title','arabic','translation','source','explanation']
+    );
+
+    const {data:hadiths,error:hadithError} =
+      await hadithQuery;
+
+    if(hadithError) throw hadithError;
+
+    (hadiths || []).forEach(item => {
+      results.push({
+        type:'Hadits Pilihan',
+        title:item.title,
+        detail:'Hadits dan penjelasannya',
+        action:`openSelectedHadith(${item.id})`
+      });
+    });
+
+
+    // TAMPILKAN HASIL PENCARIAN
     if(results.length === 0){
       box.innerHTML =
-        '<p class="muted">Tidak ditemukan hasil pencarian.</p>';
+        '<p class="muted">Tidak ditemukan hasil pencarian. Coba kata kunci lain.</p>';
       return;
     }
 
@@ -2355,6 +2478,8 @@ async function searchHome(){
       esc(error.message) + '</p>';
   }
 }
+
+
 
 
 async function shareMaterial(){
