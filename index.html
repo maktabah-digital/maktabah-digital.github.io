@@ -139,7 +139,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 
   <!-- KALAM MUTIARA -->
-<div onclick="openFeaturedKalam()" role="button" tabindex="0" style="cursor:pointer;
+<div onclick="openFeaturedKalam()"
+  role="button" tabindex="0"
+  style="
+    cursor:pointer;
     background:linear-gradient(135deg,#eee5cf,#f8f3e8);
     border:1px solid #dfd0aa;
     border-radius:17px;
@@ -148,31 +151,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     text-align:center;
   ">
 
-    <div style="font-size:27px;">✨</div>
+  <div style="font-size:27px;">✨</div>
 
-    <h3 style="color:#18523e;margin:8px 0;">
-      Kalam Mutiara Hari Ini
-    </h3>
+  <h3 style="color:#18523e;margin:8px 0;">
+    Kalam Mutiara Hari Ini
+  </h3>
 
-    <div style="
-      font-size:29px;
-      color:#174b39;
-      font-weight:bold;
-      margin:18px 0;
-      direction:rtl;
-    ">
-      العِلْمُ نُورٌ
-    </div>
-
-    <p style="color:#385c4a;font-size:17px;">
-      Ilmu adalah cahaya.
-    </p>
-
-    <p style="font-size:11px;color:#777;">
-      Contoh kutipan, bukan atribusi kepada ulama tertentu.
-    </p>
-
+  <div id="homeKalamArabic"
+    dir="rtl"
+    style="font-size:29px;color:#174b39;font-weight:bold;margin:18px 0;">
+    Memuat...
   </div>
+
+  <p id="homeKalamTranslation"
+    style="color:#385c4a;font-size:17px;">
+  </p>
+
+  <p id="homeKalamAuthor"
+    style="font-size:13px;color:#777;">
+  </p>
+
+</div>
 
   <!-- AREA ANGGOTA -->
   <div class="card" style="margin-top:22px;">
@@ -707,6 +706,39 @@ async function openKalamDetail(id){
 
   showPage('kalamDetail');
 }
+  async function loadFeaturedKalam(){
+
+  const arabicBox = document.getElementById('homeKalamArabic');
+  const translationBox = document.getElementById('homeKalamTranslation');
+  const authorBox = document.getElementById('homeKalamAuthor');
+
+  const {data,error} = await db
+    .from('kalam_mutiara')
+    .select('id,arabic_text,translation,author')
+    .eq('is_published',true)
+    .eq('is_featured',true)
+    .order('created_at',{ascending:false})
+    .limit(1)
+    .maybeSingle();
+
+  if(error){
+    arabicBox.textContent = 'Gagal memuat Kalam Mutiara.';
+    return;
+  }
+
+  if(!data){
+    arabicBox.textContent = 'Belum ada Kalam Utama.';
+    translationBox.textContent = '';
+    authorBox.textContent = '';
+    return;
+  }
+
+  arabicBox.textContent = data.arabic_text || '';
+  translationBox.textContent = data.translation || '';
+  authorBox.textContent = data.author
+    ? 'Nama Ulama: ' + data.author
+    : '';
+}
 function showPage(id){
   document.querySelectorAll('main>section')
     .forEach(s=>s.classList.add('hidden'));
@@ -717,7 +749,8 @@ function showPage(id){
   if(id==='qa')loadCategories();
   if(id==='admin')loadAdmin();
   if(id==='dailyMaterials')loadDailyMaterials();
-  if(id==='selectedHadiths')loadSelectedHadiths();
+    if(id==='selectedHadiths')loadSelectedHadiths();
+  if(id==='home')loadFeaturedKalam();
 }
 function msg(t){document.getElementById('adminMsg').textContent=t}
 async function loadBooks(){const {data,error}=await db.from('books').select('*').eq('is_published',true).order('sort_order').order('title');if(error){document.getElementById('bookList').textContent=error.message;return}books=data||[];renderBooks(books)}
