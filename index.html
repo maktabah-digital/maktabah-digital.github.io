@@ -405,6 +405,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   <button onclick="adminTab('manageHadiths')">
   📖 Kelola Hadits Pilihan
   </button>
+  <button onclick="adminTab('manageKalam')">
+  ✨ Kelola Kalam Mutiara
+  </button>
   <button onclick="adminTab('manageMembers')">Kelola Anggota</button>
   <button onclick="showPage('books')">📚 Baca Kitab</button>
   <button onclick="showPage('qa')">📖 Baca Soal Jawab</button>
@@ -548,7 +551,59 @@ Terbitkan materi
     <div id="adminHadithList"></div>
   </div>
 
- </div><div id="manageMembers" class="hidden">
+ 
+ </div>
+
+ <div id="manageKalam" class="hidden">
+
+   <div class="card">
+     <h3>✨ Tambah Kalam Mutiara</h3>
+
+     <label>Judul Kalam Mutiara</label>
+     <input id="kalamTitle" placeholder="Masukkan judul">
+
+     <label>Teks Arab</label>
+     <textarea id="kalamArabic" placeholder="Tuliskan teks Arab..."></textarea>
+
+     <label>Terjemahan</label>
+     <textarea id="kalamTranslation" placeholder="Tuliskan terjemahan..."></textarea>
+
+     <label>Nama Ulama</label>
+     <input id="kalamAuthor" placeholder="Nama ulama">
+
+     <label>Sumber Kitab</label>
+     <input id="kalamSource" placeholder="Nama kitab dan halaman">
+
+     <label>Penjelasan</label>
+     <textarea id="kalamExplanation" placeholder="Penjelasan kalam mutiara..."></textarea>
+
+     <label>Pelajaran yang Bisa Diambil</label>
+     <textarea id="kalamLesson" placeholder="Tuliskan pelajarannya..."></textarea>
+
+     <label>
+       <input id="kalamPublish" type="checkbox" style="width:auto">
+       Terbitkan untuk pengunjung
+     </label>
+
+     <label>
+       <input id="kalamFeatured" type="checkbox" style="width:auto">
+       Tampilkan sebagai Kalam Mutiara Utama
+     </label>
+
+     <button onclick="addKalam()">
+       Simpan Kalam Mutiara
+     </button>
+   </div>
+
+   <div class="card">
+     <h3>Daftar Kalam Mutiara</h3>
+     <div id="adminKalamList"></div>
+   </div>
+
+ </div>
+
+ <div id="manageMembers" class="hidden">
+
   <div class="card">
     <h3>Daftar Anggota MAKTABAH DIGITAL</h3>
     <p>Jumlah anggota: <b id="memberCount">0</b></p>
@@ -1050,7 +1105,9 @@ function adminTab(id){
     .classList.toggle('hidden',id!=='manageDailyMaterials');
   document.getElementById('manageHadiths')
   .classList.toggle('hidden',id!=='manageHadiths');
-
+document.getElementById('manageKalam')
+  .classList.toggle('hidden',id!=='manageKalam');
+  
   document.getElementById('manageMembers')
     .classList.toggle('hidden',id!=='manageMembers');
 
@@ -1063,6 +1120,9 @@ function adminTab(id){
   }
   if(id==='manageHadiths'){
   loadAdminSelectedHadiths();
+  }
+    if(id==='manageKalam'){
+    loadAdminKalam();
   }
 }
 let editingSelectedHadithId = null;
@@ -1204,6 +1264,176 @@ async function deleteSelectedHadith(id){
 
   await loadAdminSelectedHadiths();
 }
+  
+let editingKalamId = null;
+
+async function addKalam(){
+
+  const title = document.getElementById('kalamTitle').value.trim();
+  const arabic_text = document.getElementById('kalamArabic').value.trim();
+  const translation = document.getElementById('kalamTranslation').value.trim();
+  const author = document.getElementById('kalamAuthor').value.trim();
+  const source = document.getElementById('kalamSource').value.trim();
+  const explanation = document.getElementById('kalamExplanation').value.trim();
+  const lesson = document.getElementById('kalamLesson').value.trim();
+  const is_published = document.getElementById('kalamPublish').checked;
+  const is_featured = document.getElementById('kalamFeatured').checked;
+
+  if(!title || !arabic_text || !translation){
+    alert('Judul, teks Arab, dan terjemahan wajib diisi.');
+    return;
+  }
+
+  const kalamData = {
+    title,
+    arabic_text,
+    translation,
+    author,
+    source,
+    explanation,
+    lesson,
+    is_published,
+    is_featured,
+    updated_at: new Date().toISOString()
+  };
+
+  let result;
+
+  if(editingKalamId){
+    result = await db.from('kalam_mutiara')
+      .update(kalamData)
+      .eq('id',editingKalamId);
+  }else{
+    result = await db.from('kalam_mutiara')
+      .insert([kalamData]);
+  }
+
+  const {error} = result;
+
+  if(error){
+    alert('Gagal menyimpan Kalam Mutiara: ' + error.message);
+    return;
+  }
+
+  alert(editingKalamId
+    ? 'Kalam Mutiara berhasil diperbarui.'
+    : 'Kalam Mutiara berhasil disimpan.');
+
+  editingKalamId = null;
+
+  document.getElementById('kalamTitle').value='';
+  document.getElementById('kalamArabic').value='';
+  document.getElementById('kalamTranslation').value='';
+  document.getElementById('kalamAuthor').value='';
+  document.getElementById('kalamSource').value='';
+  document.getElementById('kalamExplanation').value='';
+  document.getElementById('kalamLesson').value='';
+  document.getElementById('kalamPublish').checked=false;
+  document.getElementById('kalamFeatured').checked=false;
+
+  await loadAdminKalam();
+}
+
+async function loadAdminKalam(){
+
+  const box = document.getElementById('adminKalamList');
+  box.textContent = 'Memuat daftar Kalam Mutiara...';
+
+  const {data,error} = await db
+    .from('kalam_mutiara')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    box.textContent = 'Gagal memuat: ' + error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    box.textContent = 'Belum ada Kalam Mutiara.';
+    return;
+  }
+
+  box.innerHTML = data.map(k => `
+    <div class="card">
+      <h3>${esc(k.title)}</h3>
+
+      <p dir="rtl" style="font-size:22px;line-height:1.8;">
+        ${esc(k.arabic_text || '')}
+      </p>
+
+      <p>${esc(k.translation || '')}</p>
+
+      <p class="muted">
+        ${esc(k.author || '')}
+        ${k.source ? ' · ' + esc(k.source) : ''}
+      </p>
+
+      <p>
+        ${k.is_published ? 'Terbit' : 'Belum diterbitkan'}
+        ${k.is_featured ? ' · Kalam Utama' : ''}
+      </p>
+
+      <div style="display:flex;gap:8px;">
+  <button onclick="editKalam(${k.id})">
+    ✏️ Edit Kalam
+  </button>
+
+  <button class="secondary" onclick="deleteKalam(${k.id})">
+    🗑 Hapus
+  </button>
+</div>
+    </div>
+  `).join('');
+}
+
+async function editKalam(id){
+
+  const {data,error} = await db
+    .from('kalam_mutiara')
+    .select('*')
+    .eq('id',id)
+    .single();
+
+  if(error){
+    alert('Gagal mengambil Kalam Mutiara: ' + error.message);
+    return;
+  }
+
+  editingKalamId = id;
+
+  document.getElementById('kalamTitle').value = data.title || '';
+  document.getElementById('kalamArabic').value = data.arabic_text || '';
+  document.getElementById('kalamTranslation').value = data.translation || '';
+  document.getElementById('kalamAuthor').value = data.author || '';
+  document.getElementById('kalamSource').value = data.source || '';
+  document.getElementById('kalamExplanation').value = data.explanation || '';
+  document.getElementById('kalamLesson').value = data.lesson || '';
+  document.getElementById('kalamPublish').checked = data.is_published;
+  document.getElementById('kalamFeatured').checked = data.is_featured;
+
+  alert('Kalam Mutiara siap diedit. Silakan ubah isinya.');
+}
+
+async function deleteKalam(id){
+
+  if(!confirm('Yakin ingin menghapus Kalam Mutiara ini?')) return;
+
+  const {error} = await db
+    .from('kalam_mutiara')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    alert('Gagal menghapus: ' + error.message);
+    return;
+  }
+
+  alert('Kalam Mutiara berhasil dihapus.');
+
+  await loadAdminKalam();
+}
+
 async function loadAdmin(){
   let {data,error}=await db.from('books').select('*').order('title');
 
