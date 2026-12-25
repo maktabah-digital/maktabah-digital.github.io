@@ -139,7 +139,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 
   <!-- KALAM MUTIARA -->
-  <div style="
+<div onclick="openFeaturedKalam()" role="button" tabindex="0" style="cursor:pointer;
     background:linear-gradient(135deg,#eee5cf,#f8f3e8);
     border:1px solid #dfd0aa;
     border-radius:17px;
@@ -612,6 +612,33 @@ Terbitkan materi
     </div>
   </div>
  </div><p id="adminMsg" class="muted"></p>
+</section><section id="kalamDetail" class="hidden">
+
+  <button class="secondary" onclick="showPage('home')">
+    ← Kembali ke Beranda
+  </button>
+
+  <div class="card">
+    <h2 id="kalamDetailTitle"></h2>
+
+    <div id="kalamDetailArabic"
+      dir="rtl"
+      style="font-size:28px;line-height:2;text-align:center;">
+    </div>
+
+    <p id="kalamDetailTranslation"></p>
+
+    <p id="kalamDetailAuthor" class="muted"></p>
+
+    <p id="kalamDetailSource" class="muted"></p>
+
+    <h3>Penjelasan</h3>
+    <p id="kalamDetailExplanation"></p>
+
+    <h3>Pelajaran yang Bisa Diambil</h3>
+    <p id="kalamDetailLesson"></p>
+  </div>
+
 </section>
 </main><footer>Maktabah Digital · Semoga menjadi manfaat bagi umat</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -620,6 +647,66 @@ const SUPABASE_URL='https://mgkmczzuvtxhrwyutkbt.supabase.co';
 const SUPABASE_KEY='sb_publishable_4yoqvVDuxa_wQ3V0YYg0jA_15CkEEFO';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let books=[],currentBook=null,currentChapter=null,currentSubchapter=null,categories=[],currentCategory=null;
+  async function openFeaturedKalam(){
+
+  const {data,error} = await db
+    .from('kalam_mutiara')
+    .select('id')
+    .eq('is_published',true)
+    .eq('is_featured',true)
+    .order('created_at',{ascending:false})
+    .limit(1)
+    .maybeSingle();
+
+  if(error){
+    alert('Gagal mengambil Kalam Utama: ' + error.message);
+    return;
+  }
+
+  if(!data){
+    alert('Belum ada Kalam Mutiara yang diterbitkan sebagai Kalam Utama.');
+    return;
+  }
+
+  await openKalamDetail(data.id);
+}
+async function openKalamDetail(id){
+
+  const {data,error} = await db
+    .from('kalam_mutiara')
+    .select('*')
+    .eq('id',id)
+    .eq('is_published',true)
+    .single();
+
+  if(error){
+    alert('Gagal membuka Kalam Mutiara: ' + error.message);
+    return;
+  }
+
+  document.getElementById('kalamDetailTitle').textContent =
+    data.title || '';
+
+  document.getElementById('kalamDetailArabic').textContent =
+    data.arabic_text || '';
+
+  document.getElementById('kalamDetailTranslation').textContent =
+    data.translation || '';
+
+  document.getElementById('kalamDetailAuthor').textContent =
+    data.author ? 'Nama Ulama: ' + data.author : '';
+
+  document.getElementById('kalamDetailSource').textContent =
+    data.source ? 'Sumber: ' + data.source : '';
+
+  document.getElementById('kalamDetailExplanation').textContent =
+    data.explanation || '';
+
+  document.getElementById('kalamDetailLesson').textContent =
+    data.lesson || '';
+
+  showPage('kalamDetail');
+}
 function showPage(id){
   document.querySelectorAll('main>section')
     .forEach(s=>s.classList.add('hidden'));
