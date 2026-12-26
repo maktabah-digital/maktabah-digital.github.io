@@ -772,7 +772,7 @@ async function openBook(id){
     .select('*')
     .eq('book_id',id)
     .eq('is_published',true)
-    .order('sort_order');
+    .order('created_at',{ascending:true});
 
   if(error){
     box.textContent=error.message;
