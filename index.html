@@ -923,6 +923,7 @@ async function openSubchapter(id){
 }
 
 
+
 async function openMaterial(id){
   const box=document.getElementById('readerContent');
   box.textContent='Memuat materi...';
@@ -940,14 +941,40 @@ async function openMaterial(id){
   }
 
   currentChapter=m.chapter_id;
+  currentSubchapter=m.subchapter_id || null;
+  window.currentMaterialShare=m;
+
+  // Ambil daftar materi dalam kelompok yang sama
+  let query=db
+    .from('materials')
+    .select('id,title')
+    .eq('is_published',true);
 
   if(m.subchapter_id){
-    currentSubchapter=m.subchapter_id;
+    query=query.eq('subchapter_id',m.subchapter_id);
+  }else{
+    query=query
+      .eq('chapter_id',m.chapter_id)
+      .is('subchapter_id',null);
   }
 
-  window.currentMaterialShare = m;
+  const {data:mats,error:navError}=await query
+    .order('sort_order');
 
-  const backButton = m.subchapter_id
+  if(navError){
+    console.error('Gagal memuat urutan materi:',navError);
+  }
+
+  const daftar=mats || [];
+  const index=daftar.findIndex(
+    item=>Number(item.id)===Number(m.id)
+  );
+
+  const sebelumnya=index>0 ? daftar[index-1] : null;
+  const selanjutnya=index>=0 && index<daftar.length-1
+    ? daftar[index+1] : null;
+
+  const backButton=m.subchapter_id
     ? '<button class="secondary" onclick="openSubchapter('+Number(m.subchapter_id)+')">← Kembali ke daftar Materi</button>'
     : '<button class="secondary" onclick="openChapter('+Number(m.chapter_id)+')">← Kembali ke daftar Bab</button>';
 
@@ -960,7 +987,36 @@ async function openMaterial(id){
     (m.translation?'<h3>Terjemahan</h3><p>'+esc(m.translation).replace(/\n/g,'<br>')+'</p>':'')+
     (m.explanation?'<h3>Penjelasan / Syarah</h3><p>'+esc(m.explanation).replace(/\n/g,'<br>')+'</p>':'')+
     '</div>';
+
+  // Tombol navigasi materi
+  const nav=document.createElement('div');
+  nav.style.display='flex';
+  nav.style.justifyContent='space-between';
+  nav.style.gap='10px';
+  nav.style.margin='16px 0';
+  nav.style.flexWrap='wrap';
+
+  const prevBtn=document.createElement('button');
+  prevBtn.className='secondary';
+  prevBtn.textContent='← Materi Sebelumnya';
+  prevBtn.disabled=!sebelumnya;
+  prevBtn.onclick=()=>{
+    if(sebelumnya)openMaterial(sebelumnya.id);
+  };
+
+  const nextBtn=document.createElement('button');
+  nextBtn.className='secondary';
+  nextBtn.textContent='Materi Selanjutnya →';
+  nextBtn.disabled=!selanjutnya;
+  nextBtn.onclick=()=>{
+    if(selanjutnya)openMaterial(selanjutnya.id);
+  };
+
+  nav.appendChild(prevBtn);
+  nav.appendChild(nextBtn);
+  box.appendChild(nav);
 }
+
 
 
 async function loadCategories(){let {data,error}=await db.from('qa_categories').select('*').order('sort_order');let el=document.getElementById('categoryList');if(error){el.textContent=error.message;return}categories=data||[];el.innerHTML=categories.map(c=>`<button class="tile" onclick="openCategory(${c.id})"><div class="emoji">${c.slug==='ibadah'?'🕌':c.slug==='muamalah'?'🤝':'🏛️'}</div><strong>${esc(c.name.toUpperCase())}</strong><span>${esc(c.description||'Lihat pembahasan')}</span></button>`).join('')}
