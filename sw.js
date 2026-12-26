@@ -1,5 +1,5 @@
 
-const CACHE = "maktabah-v3";
+const CACHE = "maktabah-v4";
 
 self.addEventListener("install", event => {
   event.waitUntil(
