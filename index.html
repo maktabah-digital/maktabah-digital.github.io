@@ -3343,4 +3343,18 @@ async function shareDailyMaterial(){
   }
 
 });
+  // Pendaftaran Service Worker otomatis untuk PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async function() {
+    try {
+      await navigator.serviceWorker.register('./sw.js');
+      console.log('Service Worker berhasil didaftarkan.');
+    } catch (error) {
+      console.error(
+        'Service Worker gagal didaftarkan:',
+        error
+      );
+    }
+  });
+}
 </script></body></html>
