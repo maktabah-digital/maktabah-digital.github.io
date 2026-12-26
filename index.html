@@ -2013,7 +2013,7 @@ async function addChapter(){let {error}=await db.from('chapters').insert({book_i
 async function addSubchapter(){let {error}=await db.from('subchapters').insert({chapter_id:Number(val('selChapter')),title:val('newSubchapter'),is_published:true});msg(error?error.message:'Subbab tersimpan.');if(!error){document.getElementById('newSubchapter').value='';loadAdminSubchapters()}}
 
 
-
+let editingMaterialId = null;
 async function addMaterial(){
   const chapterValue = val('selChapter');
   const subchapterValue = val('selSubchapter');
