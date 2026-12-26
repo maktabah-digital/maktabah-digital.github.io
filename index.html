@@ -958,8 +958,8 @@ async function openMaterial(id){
       .is('subchapter_id',null);
   }
 
-  const {data:mats,error:navError}=await query
-    .order('sort_order');
+    const {data:mats,error:navError}=await query
+    .order('created_at',{ascending:true});
 
   if(navError){
     console.error('Gagal memuat urutan materi:',navError);
