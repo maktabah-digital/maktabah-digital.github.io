@@ -458,7 +458,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 Terbitkan materi
 </label>
 
-<button onclick="addMaterial()">Simpan materi</button>
+<button id="saveMaterialButton" onclick="addMaterial()">
+  Simpan Materi
+</button>
+
+<button id="cancelEditMaterialButton"
+  class="secondary hidden"
+  onclick="cancelEditMaterial()">
+  Batal Edit
+</button>
 
 <h3>Daftar Materi</h3>
 <div id="adminMaterialList"></div>
