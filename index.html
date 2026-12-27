@@ -2147,23 +2147,37 @@ async function addMaterial(){
           link:websiteUrl
         });
 
-      if(notificationError) throw notificationError;
-
-      const {error:pushError} =
-        await db.functions.invoke('send-push',{
-          body:{
-            title:notificationTitle,
-            body:notificationMessage,
-            url:websiteUrl
-          }
-        });
-
-      if(pushError){
-        console.error('Push notification gagal:',pushError);
-        msg('Materi tersimpan, tetapi push gagal dikirim.');
-      }else{
-        msg('Materi berhasil disimpan dan notifikasi berhasil dikirim.');
+      if(notificationError){
+  console.error('Gagal menyimpan pemberitahuan:',notificationError);
       }
+
+const {data:pushResult,error:pushError} =
+  await db.functions.invoke('send-push',{
+    body:{
+      title:notificationTitle,
+      body:notificationMessage,
+      url:websiteUrl
+    }
+  });
+
+if(pushError){
+  console.error('Push notification gagal:',pushError);
+  msg('Materi tersimpan, tetapi push gagal: '+pushError.message);
+
+}else if(!pushResult || !pushResult.success){
+  msg('Materi tersimpan, tetapi server notifikasi bermasalah.');
+
+}else if(pushResult.sent > 0){
+  msg(
+    'Materi tersimpan. Notifikasi berhasil dikirim ke '+
+    pushResult.sent+' perangkat.'
+  );
+
+}else{
+  msg(
+    'Materi tersimpan, tetapi belum ada perangkat yang menerima notifikasi.'
+  );
+}
 
     }catch(error){
       console.error('Kesalahan notifikasi:',error);
