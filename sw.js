@@ -82,17 +82,30 @@ self.addEventListener("push", event => {
     }
   }
 
+  const notificationTitle =
+    data.title || "MAKTABAH DIGITAL";
+
+  const notificationOptions = {
+    body: data.body || "Ada pembaruan materi terbaru.",
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+
+    vibrate: [200, 100, 200],
+
+    timestamp: Date.now(),
+
+    tag: data.url || "maktabah-update",
+    renotify: true,
+
+    data: {
+      url: data.url || "./"
+    }
+  };
+
   event.waitUntil(
     self.registration.showNotification(
-      data.title || "MAKTABAH DIGITAL",
-      {
-        body: data.body || "Ada pembaruan materi terbaru.",
-        icon: "./icon-192.png",
-        badge: "./icon-192.png",
-        data: {
-          url: data.url || "./"
-        }
-      }
+      notificationTitle,
+      notificationOptions
     )
   );
 });
