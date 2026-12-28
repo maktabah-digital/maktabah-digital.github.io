@@ -3669,6 +3669,7 @@ db.auth.onAuthStateChange((event, session) => {
 // PERIKSA STATUS AKUN SAAT HALAMAN DIMUAT
 window.addEventListener('load', updateAccountButton);
 
+
 // FUNGSI KELUAR DARI AKUN
 async function logoutAccount(){
 
@@ -3678,17 +3679,57 @@ async function logoutAccount(){
 
   if(!konfirmasi) return;
 
-  const {error} = await db.auth.signOut();
+  try {
 
-  if(error){
-    alert('Gagal keluar dari akun: ' + error.message);
-    return;
+    const {data:userData,error:userError} =
+      await db.auth.getUser();
+
+    if(userError) throw userError;
+
+    if(userData.user){
+
+      const registration =
+        await navigator.serviceWorker.getRegistration();
+
+      if(registration){
+
+        const subscription =
+          await registration.pushManager.getSubscription();
+
+        if(subscription){
+
+          const {error:deleteError} = await db
+            .from('push_subscriptions')
+            .delete()
+            .eq('user_id',userData.user.id)
+            .eq('endpoint',subscription.endpoint);
+
+          if(deleteError) throw deleteError;
+
+          await subscription.unsubscribe();
+        }
+      }
+    }
+
+    const {error} = await db.auth.signOut();
+
+    if(error) throw error;
+
+    alert('Anda berhasil keluar dari akun.');
+
+    showPage('home');
+
+  } catch(error){
+
+    console.error(error);
+
+    alert(
+      'Gagal keluar atau menghapus langganan notifikasi: ' +
+      error.message
+    );
   }
-
-  alert('Anda berhasil keluar dari akun.');
-
-  showPage('home');
 }
+
 
 // FUNGSI GANTI KATA SANDI
 async function changeAccountPassword(){
