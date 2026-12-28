@@ -3588,4 +3588,45 @@ async function openAccountArea(){
   showPage('account');
   await loadAccountPage();
 }
+
+async function editAccountProfile(){
+
+  const {data,error} = await db.auth.getUser();
+
+  if(error || !data.user){
+    alert('Silakan login terlebih dahulu.');
+    return;
+  }
+
+  const currentName =
+    document.getElementById('accountName').textContent;
+
+  const newName = prompt(
+    'Masukkan nama lengkap baru:',
+    currentName
+  );
+
+  if(newName === null) return;
+
+  if(!newName.trim()){
+    alert('Nama tidak boleh kosong.');
+    return;
+  }
+
+  const {error:updateError} = await db
+    .from('profiles')
+    .update({full_name:newName.trim()})
+    .eq('user_id',data.user.id);
+
+  if(updateError){
+    alert('Gagal memperbarui profil: '+updateError.message);
+    return;
+  }
+
+  document.getElementById('accountName').textContent =
+    newName.trim();
+
+  alert('Profil berhasil diperbarui.');
+}
+
 </script></body></html>
