@@ -3631,4 +3631,40 @@ async function editAccountProfile(){
   alert('Profil berhasil diperbarui.');
 }
 
+// MENGATUR TULISAN TOMBOL AKUN
+function setAccountButtonState(session){
+
+  const button = document.getElementById('accountButton');
+
+  if(!button) return;
+
+  const label = button.querySelector('span:last-child');
+
+  if(session){
+    label.textContent = 'Akun Saya';
+    button.setAttribute('aria-label','Akun Saya');
+  }else{
+    label.textContent = 'Login / Daftar';
+    button.setAttribute('aria-label','Login atau Daftar Anggota');
+  }
+}
+
+// MEMERIKSA STATUS LOGIN SAAT APLIKASI DIBUKA
+async function updateAccountButton(){
+
+  const {data,error} = await db.auth.getSession();
+
+  if(error) return;
+
+  setAccountButtonState(data.session);
+}
+
+// MEMPERBARUI TOMBOL SAAT LOGIN ATAU LOGOUT
+db.auth.onAuthStateChange((event, session) => {
+  setAccountButtonState(session);
+});
+
+// PERIKSA STATUS AKUN SAAT HALAMAN DIMUAT
+window.addEventListener('load', updateAccountButton);
+
 </script></body></html>
