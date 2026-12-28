@@ -3571,5 +3571,21 @@ async function loadAccountPage() {
     emailElement.textContent = 'Silakan coba kembali.';
   }
 }
+async function openAccountArea(){
 
+  const {data,error} = await db.auth.getSession();
+
+  if(error){
+    alert('Gagal memeriksa sesi: '+error.message);
+    return;
+  }
+
+  if(!data.session){
+    showPage('memberAccess');
+    return;
+  }
+
+  showPage('account');
+  await loadAccountPage();
+}
 </script></body></html>
