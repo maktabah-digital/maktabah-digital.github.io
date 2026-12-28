@@ -3667,4 +3667,25 @@ db.auth.onAuthStateChange((event, session) => {
 // PERIKSA STATUS AKUN SAAT HALAMAN DIMUAT
 window.addEventListener('load', updateAccountButton);
 
+// FUNGSI KELUAR DARI AKUN
+async function logoutAccount(){
+
+  const konfirmasi = confirm(
+    'Apakah Anda yakin ingin keluar dari akun?'
+  );
+
+  if(!konfirmasi) return;
+
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    alert('Gagal keluar dari akun: ' + error.message);
+    return;
+  }
+
+  alert('Anda berhasil keluar dari akun.');
+
+  showPage('home');
+}
+
 </script></body></html>
