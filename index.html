@@ -3688,4 +3688,41 @@ async function logoutAccount(){
   showPage('home');
 }
 
+// FUNGSI GANTI KATA SANDI
+async function changeAccountPassword(){
+
+  const passwordBaru = prompt(
+    'Masukkan kata sandi baru (minimal 6 karakter):'
+  );
+
+  if(passwordBaru === null) return;
+
+  if(passwordBaru.length < 6){
+    alert('Kata sandi minimal 6 karakter.');
+    return;
+  }
+
+  const konfirmasi = prompt(
+    'Masukkan kembali kata sandi baru:'
+  );
+
+  if(konfirmasi === null) return;
+
+  if(passwordBaru !== konfirmasi){
+    alert('Konfirmasi kata sandi tidak cocok.');
+    return;
+  }
+
+  const {error} = await db.auth.updateUser({
+    password: passwordBaru
+  });
+
+  if(error){
+    alert('Gagal mengganti kata sandi: ' + error.message);
+    return;
+  }
+
+  alert('Alhamdulillah, kata sandi berhasil diperbarui.');
+}
+
 </script></body></html>
