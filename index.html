@@ -296,10 +296,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         🔒 Ganti Kata Sandi
       </button>
 
-      <button class="secondary" style="width:100%;margin-bottom:10px;"
-        onclick="showPage('home')">
-        🔔 Pengaturan Notifikasi
-      </button>
+      
+<button class="secondary" style="width:100%;margin-bottom:10px;"
+  onclick="openNotificationSettings()">
+  🔔 Pengaturan Notifikasi
+</button>
+
 
       <button style="
         width:100%;
@@ -3723,6 +3725,59 @@ async function changeAccountPassword(){
   }
 
   alert('Alhamdulillah, kata sandi berhasil diperbarui.');
+}
+
+// HALAMAN PENGATURAN NOTIFIKASI
+async function openNotificationSettings(){
+
+  const {data,error} = await db.auth.getSession();
+
+  if(error){
+    alert('Gagal memeriksa akun: ' + error.message);
+    return;
+  }
+
+  if(!data.session){
+    alert('Silakan login terlebih dahulu.');
+    showPage('memberAccess');
+    return;
+  }
+
+  if(!('Notification' in window)){
+    alert('Browser ini belum mendukung notifikasi.');
+    return;
+  }
+
+  const permission = Notification.permission;
+
+  if(permission === 'granted'){
+    const pilihan = confirm(
+      'Notifikasi browser sudah diizinkan.\n\n' +
+      'Tekan OK untuk mengaktifkan atau memperbarui notifikasi MAKTABAH DIGITAL.'
+    );
+
+    if(pilihan){
+      await activatePushNotifications();
+    }
+
+    return;
+  }
+
+  if(permission === 'denied'){
+    alert(
+      'Izin notifikasi pernah ditolak.\n' +
+      'Silakan buka pengaturan situs di browser dan izinkan notifikasi MAKTABAH DIGITAL.'
+    );
+    return;
+  }
+
+  const pilihan = confirm(
+    'Aktifkan notifikasi MAKTABAH DIGITAL agar Anda menerima informasi materi dan pembaruan terbaru?'
+  );
+
+  if(pilihan){
+    await activatePushNotifications();
+  }
 }
 
 </script></body></html>
