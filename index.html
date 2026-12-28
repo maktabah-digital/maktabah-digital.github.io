@@ -556,10 +556,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <label>Penjelasan / Syarah</label>
 <textarea id="newExplanation"></textarea>
 
-<label>
-<input id="materialPublish" type="checkbox" style="width:auto">
-Terbitkan materi
+
+<label for="newMaterialSourceUrl">
+  📖 Link Baca Sumber Asli (Google Drive)
 </label>
+
+<input
+  type="url"
+  id="newMaterialSourceUrl"
+  placeholder="Tempel link Google Drive di sini"
+  style="width:100%;margin-bottom:15px;"
+>
+
+<label>
+  <input id="materialPublish" type="checkbox" style="width:auto">
+  Terbitkan materi
+</label>
+
 
 <button id="saveMaterialButton" onclick="addMaterial()">
   Simpan Materi
@@ -2017,56 +2030,158 @@ async function loadAdminMaterials(){
 
 
 
-async function editMaterial(id){
-  const {data:m,error}=await db.from('materials')
-    .select('*')
-    .eq('id',id)
-    .single();
 
-  if(error || !m){
-    alert('Data materi gagal dibuka');
+async function addMaterial(){
+  const chapterValue = val('selChapter');
+  const subchapterValue = val('selSubchapter');
+
+  if(!chapterValue){
+    msg('Silakan pilih Bab terlebih dahulu.');
     return;
   }
 
-  // Simpan ID materi yang sedang diedit
-  editingMaterialId = id;
+  const materialTitle = val('newMaterialTitle');
+  const isPublished = checked('materialPublish');
 
-  // Pilih Bab sesuai data lama
-  document.getElementById('selChapter').value =
-    String(m.chapter_id);
+  if(!materialTitle){
+    msg('Judul materi harus diisi.');
+    return;
+  }
 
-  // Muat pilihan Subbab sesuai Bab
-  await loadAdminSubchapters();
+  const materialData = {
+    chapter_id: Number(chapterValue),
+    subchapter_id: subchapterValue
+      ? Number(subchapterValue)
+      : null,
+    title: materialTitle,
+    arabic_text: val('newArabic'),
+    translation: val('newTranslation'),
+    explanation: val('newExplanation'),
+    source_url: val('newMaterialSourceUrl').trim(),
+    is_published: isPublished
+  };
 
-  // Pilih Subbab sesuai data lama
-  document.getElementById('selSubchapter').value =
-    m.subchapter_id ? String(m.subchapter_id) : '';
+  // MODE EDIT MATERI
+  if(editingMaterialId !== null){
 
-  // Isi formulir dengan data materi lama
-  document.getElementById('newMaterialTitle').value =
-    m.title || '';
+    const {error} = await db
+      .from('materials')
+      .update(materialData)
+      .eq('id',editingMaterialId);
 
-  document.getElementById('newArabic').value =
-    m.arabic_text || '';
+    if(error){
+      msg('Gagal memperbarui materi: '+error.message);
+      return;
+    }
 
-  document.getElementById('newTranslation').value =
-    m.translation || '';
+    msg('Materi berhasil diperbarui.');
 
-  document.getElementById('newExplanation').value =
-    m.explanation || '';
+    cancelEditMaterial();
 
-  document.getElementById('materialPublish').checked =
-    !!m.is_published;
+    await loadAdminSubchapters();
+    await loadAdminMaterials();
 
-  // Ubah tombol menjadi mode Edit
-  document.getElementById('saveMaterialButton').textContent =
-    'Simpan Perubahan';
+    return;
+  }
 
-  document.getElementById('cancelEditMaterialButton')
-    .classList.remove('hidden');
+  // MODE TAMBAH MATERI BARU
+  const {data:material,error} = await db
+    .from('materials')
+    .insert(materialData)
+    .select('id')
+    .single();
 
-  document.getElementById('newMaterialTitle')
-    .scrollIntoView({behavior:'smooth',block:'center'});
+  if(error){
+    msg('Gagal menyimpan materi: '+error.message);
+    return;
+  }
+
+  msg('Materi berhasil disimpan. Status terbit: '+isPublished);
+
+  // NOTIFIKASI MATERI BARU
+  if(isPublished){
+    try {
+      const {data:chapter,error:chapterError} = await db
+        .from('chapters')
+        .select('title, book_id')
+        .eq('id',Number(chapterValue))
+        .single();
+
+      if(chapterError) throw chapterError;
+
+      const {data:book,error:bookError} = await db
+        .from('books')
+        .select('title')
+        .eq('id',chapter.book_id)
+        .single();
+
+      if(bookError) throw bookError;
+
+      const notificationTitle = 'Materi Baru - MAKTABAH DIGITAL';
+
+      const notificationMessage =
+        'Kitab: '+book.title+
+        '\nBab: '+chapter.title+
+        '\nMateri: '+materialTitle+
+        '\n\nMateri baru sudah tersedia. Silakan buka MAKTABAH DIGITAL untuk membacanya.';
+
+      const websiteUrl =
+        'https://maktabah-digital.github.io/?materi='+material.id;
+
+      const {error:notificationError} = await db
+        .from('notifications')
+        .insert({
+          title:notificationTitle,
+          message:notificationMessage,
+          link:websiteUrl
+        });
+
+      if(notificationError){
+        console.error('Gagal menyimpan pemberitahuan:',notificationError);
+      }
+
+      const {data:pushResult,error:pushError} =
+        await db.functions.invoke('send-push',{
+          body:{
+            title:notificationTitle,
+            body:notificationMessage,
+            url:websiteUrl
+          }
+        });
+
+      if(pushError){
+        console.error('Push notification gagal:',pushError);
+        msg('Materi tersimpan, tetapi push gagal: '+pushError.message);
+
+      }else if(!pushResult || !pushResult.success){
+        msg('Materi tersimpan, tetapi server notifikasi bermasalah.');
+
+      }else if(pushResult.sent > 0){
+        msg(
+          'Materi tersimpan. Notifikasi berhasil dikirim ke '+
+          pushResult.sent+' perangkat.'
+        );
+
+      }else{
+        msg(
+          'Materi tersimpan, tetapi belum ada perangkat yang menerima notifikasi.'
+        );
+      }
+
+    }catch(error){
+      console.error('Kesalahan notifikasi:',error);
+      msg('Materi tersimpan, tetapi notifikasi gagal: '+error.message);
+    }
+  }
+
+  document.getElementById('newMaterialTitle').value='';
+  document.getElementById('newArabic').value='';
+  document.getElementById('newTranslation').value='';
+  document.getElementById('newExplanation').value='';
+  document.getElementById('newMaterialSourceUrl').value='';
+  document.getElementById('materialPublish').checked=false;
+
+  await loadAdminMaterials();
 }
 
 function cancelEditMaterial(){
