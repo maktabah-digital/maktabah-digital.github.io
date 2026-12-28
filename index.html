@@ -239,45 +239,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     MAKTABAH DIGITAL · Khazanah Keilmuan Islam
   </p>
 
-async function loadAccountPage() {
-  const nameElement = document.getElementById('accountName');
-  const emailElement = document.getElementById('accountEmail');
-
-  if (!nameElement || !emailElement) return;
-
-  nameElement.textContent = 'Memuat...';
-  emailElement.textContent = 'Memuat...';
-
-  try {
-    const { data, error } = await db.auth.getUser();
-
-    if (error || !data.user) {
-      nameElement.textContent = 'Belum login';
-      emailElement.textContent = 'Silakan login sebagai anggota.';
-      return;
-    }
-
-    const user = data.user;
-
-    const { data: profile, error: profileError } = await db
-      .from('profiles')
-      .select('full_name, email')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    nameElement.textContent =
-      profile?.full_name || 'Anggota MAKTABAH DIGITAL';
-
-    emailElement.textContent =
-      profile?.email || user.email || '-';
-
-  } catch (error) {
-    console.error('Gagal memuat akun:', error);
-    nameElement.textContent = 'Gagal memuat profil';
-    emailElement.textContent = 'Silakan coba kembali.';
-  }
 }
 
 </section>
@@ -3578,4 +3539,46 @@ if ('serviceWorker' in navigator) {
     }
   });
 }
+
+async function loadAccountPage() {
+  const nameElement = document.getElementById('accountName');
+  const emailElement = document.getElementById('accountEmail');
+
+  if (!nameElement || !emailElement) return;
+
+  nameElement.textContent = 'Memuat...';
+  emailElement.textContent = 'Memuat...';
+
+  try {
+    const { data, error } = await db.auth.getUser();
+
+    if (error || !data.user) {
+      nameElement.textContent = 'Belum login';
+      emailElement.textContent = 'Silakan login sebagai anggota.';
+      return;
+    }
+
+    const user = data.user;
+
+    const { data: profile, error: profileError } = await db
+      .from('profiles')
+      .select('full_name, email')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    nameElement.textContent =
+      profile?.full_name || 'Anggota MAKTABAH DIGITAL';
+
+    emailElement.textContent =
+      profile?.email || user.email || '-';
+
+  } catch (error) {
+    console.error('Gagal memuat akun:', error);
+    nameElement.textContent = 'Gagal memuat profil';
+    emailElement.textContent = 'Silakan coba kembali.';
+  }
+}
+
 </script></body></html>
