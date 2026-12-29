@@ -2315,7 +2315,44 @@ async function deleteMaterial(id){
   await loadAdminMaterials();
 }
 
-async function addBook(){let {error}=await db.from('books').insert({title:val('newBookTitle'),author:val('newBookAuthor'),description:val('newBookDesc'),is_published:checked('bookPublish')});msg(error?error.message:'Kitab tersimpan.');if(!error)loadAdmin()}async function editBook(id){
+async function addBook(){
+
+  const title = val('newBookTitle').trim();
+  const category = val('newBookCategory');
+
+  if(!title){
+    msg('Judul kitab harus diisi.');
+    return;
+  }
+
+  if(!category){
+    msg('Silakan pilih kategori kitab.');
+    return;
+  }
+
+  const {error} = await db.from('books').insert({
+    title: title,
+    author: val('newBookAuthor'),
+    description: val('newBookDesc'),
+    category: category,
+    is_published: checked('bookPublish')
+  });
+
+  if(error){
+    msg('Gagal menyimpan kitab: '+error.message);
+    return;
+  }
+
+  msg('Kitab berhasil disimpan.');
+
+  document.getElementById('newBookTitle').value='';
+  document.getElementById('newBookAuthor').value='';
+  document.getElementById('newBookDesc').value='';
+  document.getElementById('newBookCategory').value='';
+  document.getElementById('bookPublish').checked=false;
+
+  await loadAdmin();
+}async function editBook(id){
   let {data:b,error}=await db.from('books')
     .select('*').eq('id',id).single();
 
