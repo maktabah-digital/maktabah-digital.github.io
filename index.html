@@ -2192,6 +2192,7 @@ async function addMaterial(){
   await loadAdminMaterials();
 }
 
+
 function cancelEditMaterial(){
   editingMaterialId = null;
 
@@ -2199,6 +2200,9 @@ function cancelEditMaterial(){
   document.getElementById('newArabic').value = '';
   document.getElementById('newTranslation').value = '';
   document.getElementById('newExplanation').value = '';
+  document.getElementById('newMaterialSourceUrl').value =
+  m.source_url || '';
+  document.getElementById('newMaterialSourceUrl').value = '';
   document.getElementById('materialPublish').checked = false;
 
   document.getElementById('saveMaterialButton').textContent =
