@@ -2036,6 +2036,56 @@ async function loadAdminMaterials(){
     `).join('')||'Belum ada materi';
 }
 
+// FUNGSI EDIT MATERI
+async function editMaterial(id){
+  const {data:m,error}=await db.from('materials')
+    .select('*')
+    .eq('id',id)
+    .single();
+
+  if(error || !m){
+    alert('Data materi gagal dibuka');
+    return;
+  }
+
+  editingMaterialId = id;
+
+  document.getElementById('selChapter').value =
+    String(m.chapter_id);
+
+  await loadAdminSubchapters();
+
+  document.getElementById('selSubchapter').value =
+    m.subchapter_id ? String(m.subchapter_id) : '';
+
+  document.getElementById('newMaterialTitle').value =
+    m.title || '';
+
+  document.getElementById('newArabic').value =
+    m.arabic_text || '';
+
+  document.getElementById('newTranslation').value =
+    m.translation || '';
+
+  document.getElementById('newExplanation').value =
+    m.explanation || '';
+
+  document.getElementById('newMaterialSourceUrl').value =
+    m.source_url || '';
+
+  document.getElementById('materialPublish').checked =
+    !!m.is_published;
+
+  document.getElementById('saveMaterialButton').textContent =
+    'Simpan Perubahan';
+
+  document.getElementById('cancelEditMaterialButton')
+    .classList.remove('hidden');
+
+  document.getElementById('newMaterialTitle')
+    .scrollIntoView({behavior:'smooth',block:'center'});
+}
+
 
 
 
