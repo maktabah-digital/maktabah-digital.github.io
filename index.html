@@ -915,8 +915,84 @@ function showPage(id){
 }
 function msg(t){document.getElementById('adminMsg').textContent=t}
 async function loadBooks(){const {data,error}=await db.from('books').select('*').eq('is_published',true).order('sort_order').order('title');if(error){document.getElementById('bookList').textContent=error.message;return}books=data||[];renderBooks(books)}
-function renderBooks(rows){document.getElementById('bookList').innerHTML=rows.length?rows.map(b=>`<div class="card"><h3>${esc(b.title)}</h3><p class="muted">${esc(b.author||'')} ${b.description?'· '+esc(b.description):''}</p><button onclick="openBook(${b.id})">Buka kitab</button></div>`).join(''):'<p class="muted">Belum ada kitab yang diterbitkan.</p>'}
-function filterBooks(){let q=document.getElementById('bookSearch').value.toLowerCase();renderBooks(books.filter(b=>(b.title+' '+(b.author||'')).toLowerCase().includes(q)))}
+
+function renderBooks(rows){
+
+  const categories = [
+    'Fiqih',
+    'Aqidah',
+    'Tafsir',
+    'Hadits',
+    'Ushul Fiqih',
+    'Bahasa Arab',
+    'Siyasah',
+    'Pemikiran Islam',
+    'Lainnya'
+  ];
+
+  const grouped = {};
+
+  rows.forEach(b => {
+    const category = b.category || 'Lainnya';
+
+    if(!grouped[category]){
+      grouped[category] = [];
+    }
+
+    grouped[category].push(b);
+  });
+
+  const categoryList = [
+    ...categories.filter(c => grouped[c]),
+    ...Object.keys(grouped).filter(c => !categories.includes(c))
+  ];
+
+  document.getElementById('bookList').innerHTML =
+    rows.length
+      ? categoryList.map(category => `
+          <div style="margin-bottom:22px;">
+            <h3 style="
+              color:#18523e;
+              border-bottom:2px solid #dce9e1;
+              padding-bottom:9px;
+            ">
+              📚 ${esc(category)}
+            </h3>
+
+            ${grouped[category].map(b => `
+              <div class="card">
+                <h3>${esc(b.title)}</h3>
+                <p class="muted">
+                  ${esc(b.author || '')}
+                  ${b.description ? ' · '+esc(b.description) : ''}
+                </p>
+                <button onclick="openBook(${b.id})">
+                  Buka kitab
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `).join('')
+      : '<p class="muted">Belum ada kitab yang diterbitkan.</p>';
+}
+
+
+function filterBooks(){
+
+  let q = document.getElementById('bookSearch')
+    .value.toLowerCase();
+
+  renderBooks(
+    books.filter(b =>
+      (
+        (b.title || '') + ' ' +
+        (b.author || '') + ' ' +
+        (b.description || '') + ' ' +
+        (b.category || '')
+      ).toLowerCase().includes(q)
+    )
+  );
+}
 
 async function openBook(id){
   currentBook=books.find(b=>Number(b.id)===Number(id));
