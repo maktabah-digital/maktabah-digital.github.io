@@ -2352,9 +2352,13 @@ async function addBook(){
   document.getElementById('bookPublish').checked=false;
 
   await loadAdmin();
-}async function editBook(id){
+}
+  async function editBook(id){
+
   let {data:b,error}=await db.from('books')
-    .select('*').eq('id',id).single();
+    .select('*')
+    .eq('id',id)
+    .single();
 
   if(error || !b){
     alert('Data kitab gagal dibuka');
@@ -2370,8 +2374,20 @@ async function addBook(){
   let description=prompt('Deskripsi kitab:',b.description||'');
   if(description===null)return;
 
+  let category=prompt(
+    'Kategori kitab (Fiqih, Aqidah, Tafsir, Hadits, Ushul Fiqih, Bahasa Arab, Siyasah, Pemikiran Islam, Lainnya):',
+    b.category||''
+  );
+
+  if(category===null)return;
+
   if(!title.trim()){
     alert('Judul kitab tidak boleh kosong');
+    return;
+  }
+
+  if(!category.trim()){
+    alert('Kategori kitab harus diisi');
     return;
   }
 
@@ -2379,7 +2395,8 @@ async function addBook(){
     .update({
       title:title.trim(),
       author:author.trim(),
-      description:description.trim()
+      description:description.trim(),
+      category:category.trim()
     })
     .eq('id',id);
 
@@ -2390,7 +2407,7 @@ async function addBook(){
 
   alert('Kitab berhasil diperbarui');
   await loadAdmin();
-}
+  }
 async function addChapter(){let {error}=await db.from('chapters').insert({book_id:Number(val('selBook')),title:val('newChapter'),is_published:true});msg(error?error.message:'Bab tersimpan.');if(!error){document.getElementById('newChapter').value='';loadAdminChapters()}}
 async function addSubchapter(){let {error}=await db.from('subchapters').insert({chapter_id:Number(val('selChapter')),title:val('newSubchapter'),is_published:true});msg(error?error.message:'Subbab tersimpan.');if(!error){document.getElementById('newSubchapter').value='';loadAdminSubchapters()}}
 
