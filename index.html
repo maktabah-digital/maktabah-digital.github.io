@@ -2193,6 +2193,7 @@ async function addMaterial(){
 }
 
 
+
 function cancelEditMaterial(){
   editingMaterialId = null;
 
@@ -2200,8 +2201,6 @@ function cancelEditMaterial(){
   document.getElementById('newArabic').value = '';
   document.getElementById('newTranslation').value = '';
   document.getElementById('newExplanation').value = '';
-  document.getElementById('newMaterialSourceUrl').value =
-  m.source_url || '';
   document.getElementById('newMaterialSourceUrl').value = '';
   document.getElementById('materialPublish').checked = false;
 
@@ -2211,6 +2210,7 @@ function cancelEditMaterial(){
   document.getElementById('cancelEditMaterialButton')
     .classList.add('hidden');
 }
+
 
 
 async function deleteMaterial(id){
@@ -2299,7 +2299,8 @@ async function addMaterial(){
     arabic_text: val('newArabic'),
     translation: val('newTranslation'),
     explanation: val('newExplanation'),
-    is_published: isPublished
+source_url: val('newMaterialSourceUrl').trim(),
+is_published: isPublished
   };
 
   // MODE EDIT MATERI
