@@ -916,6 +916,19 @@ function showPage(id){
 function msg(t){document.getElementById('adminMsg').textContent=t}
 async function loadBooks(){const {data,error}=await db.from('books').select('*').eq('is_published',true).order('sort_order').order('title');if(error){document.getElementById('bookList').textContent=error.message;return}books=data||[];renderBooks(books)}
 
+
+let activeBookCategory = null;
+
+function selectBookCategory(category){
+  activeBookCategory = decodeURIComponent(category);
+  renderBooks(books);
+}
+
+function backToBookCategories(){
+  activeBookCategory = null;
+  renderBooks(books);
+}
+
 function renderBooks(rows){
 
   const categories = [
@@ -930,69 +943,119 @@ function renderBooks(rows){
     'Lainnya'
   ];
 
-  const grouped = {};
+  const searchInput = document.getElementById('bookSearch');
+  const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
-  rows.forEach(b => {
-    const category = b.category || 'Lainnya';
+  const filteredRows = rows.filter(b =>
+    (
+      (b.title || '') + ' ' +
+      (b.author || '') + ' ' +
+      (b.description || '') + ' ' +
+      (b.category || '')
+    ).toLowerCase().includes(q)
+  );
 
-    if(!grouped[category]){
-      grouped[category] = [];
+  const bookList = document.getElementById('bookList');
+
+  // TAHAP 1: PILIH BIDANG ILMU
+  if(!activeBookCategory){
+
+    const categoryList = [
+      ...categories,
+      ...[...new Set(rows.map(b => b.category || 'Lainnya'))]
+        .filter(c => !categories.includes(c))
+    ];
+
+    const visibleCategories = categoryList.filter(category =>
+      !q || filteredRows.some(b =>
+        (b.category || 'Lainnya') === category
+      )
+    );
+
+    bookList.innerHTML = `
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px;
+      ">
+        ${visibleCategories.map(category => {
+          const count = rows.filter(b =>
+            (b.category || 'Lainnya') === category
+          ).length;
+
+          return `
+            <button
+              onclick="selectBookCategory('${encodeURIComponent(category)}')"
+              style="
+                background:white;
+                color:#18523e;
+                border:1px solid #e2e8df;
+                border-radius:14px;
+                padding:20px 8px;
+                min-height:105px;
+                box-shadow:0 3px 10px rgba(0,0,0,.05);
+              "
+            >
+              <div style="font-size:25px;">📚</div>
+              <div style="font-weight:bold;margin-top:7px;">
+                ${esc(category)}
+              </div>
+              <div style="font-size:12px;margin-top:5px;">
+                ${count} kitab · Lihat →
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    if(!visibleCategories.length){
+      bookList.innerHTML =
+        '<p class="muted">Bidang ilmu tidak ditemukan.</p>';
     }
 
-    grouped[category].push(b);
-  });
+    return;
+  }
 
-  const categoryList = [
-    ...categories.filter(c => grouped[c]),
-    ...Object.keys(grouped).filter(c => !categories.includes(c))
-  ];
+  // TAHAP 2: DAFTAR KITAB DALAM BIDANG ILMU
+  const categoryBooks = filteredRows.filter(b =>
+    (b.category || 'Lainnya') === activeBookCategory
+  );
 
-  document.getElementById('bookList').innerHTML =
-    rows.length
-      ? categoryList.map(category => `
-          <div style="margin-bottom:22px;">
-            <h3 style="
-              color:#18523e;
-              border-bottom:2px solid #dce9e1;
-              padding-bottom:9px;
-            ">
-              📚 ${esc(category)}
-            </h3>
+  bookList.innerHTML = `
+    <button
+      onclick="backToBookCategories()"
+      style="margin-bottom:15px;"
+    >
+      ← Kembali ke Bidang Ilmu
+    </button>
 
-            ${grouped[category].map(b => `
-              <div class="card">
-                <h3>${esc(b.title)}</h3>
-                <p class="muted">
-                  ${esc(b.author || '')}
-                  ${b.description ? ' · '+esc(b.description) : ''}
-                </p>
-                <button onclick="openBook(${b.id})">
-                  Buka kitab
-                </button>
-              </div>
-            `).join('')}
+    <h3 style="color:#18523e;">
+      📚 ${esc(activeBookCategory)}
+    </h3>
+
+    ${categoryBooks.length
+      ? categoryBooks.map(b => `
+          <div class="card">
+            <h3>${esc(b.title)}</h3>
+            <p class="muted">
+              ${esc(b.author || '')}
+              ${b.description ? ' · '+esc(b.description) : ''}
+            </p>
+            <button onclick="openBook(${b.id})">
+              Buka kitab
+            </button>
           </div>
         `).join('')
-      : '<p class="muted">Belum ada kitab yang diterbitkan.</p>';
+      : '<p class="muted">Belum ada kitab dalam bidang ilmu ini.</p>'
+    }
+  `;
 }
-
 
 function filterBooks(){
-
-  let q = document.getElementById('bookSearch')
-    .value.toLowerCase();
-
-  renderBooks(
-    books.filter(b =>
-      (
-        (b.title || '') + ' ' +
-        (b.author || '') + ' ' +
-        (b.description || '') + ' ' +
-        (b.category || '')
-      ).toLowerCase().includes(q)
-    )
-  );
+  renderBooks(books);
 }
+
 
 async function openBook(id){
   currentBook=books.find(b=>Number(b.id)===Number(id));
