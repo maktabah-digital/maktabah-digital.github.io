@@ -1377,9 +1377,17 @@ box.innerHTML=
     '<div class="card">'+
     '<h3>'+esc(m.title)+'</h3>'+
     '<button onclick="shareMaterial()">📤 Bagikan Materi</button>'+
-    (m.arabic_text?'<div class="arabicText">'+esc(m.arabic_text)+'</div>':'')+
-    (m.translation?'<h3>Terjemahan</h3><p>'+esc(m.translation).replace(/\n/g,'<br>')+'</p>':'')+
-    (m.explanation?'<h3>Penjelasan / Syarah</h3><p>'+esc(m.explanation).replace(/\n/g,'<br>')+'</p>':'')+
+    (m.arabic_text
+  ? '<div class="arabicText">'+renderFormattedText(m.arabic_text)+'</div>'
+  : '')+
+
+(m.translation
+  ? '<h3>Terjemahan</h3><div>'+renderFormattedText(m.translation)+'</div>'
+  : '')+
+
+(m.explanation
+  ? '<h3>Penjelasan / Syarah</h3><div>'+renderFormattedText(m.explanation)+'</div>'
+  : '')+
     (m.source_url && /^https:\/\/(drive|docs)\.google\.com\//i.test(m.source_url)
       ? '<div style="margin-top:22px;padding:16px;background:#f0f6f2;border-radius:12px;text-align:center;">'+
         '<h3 style="margin-top:0;">📖 Sumber Asli Kitab</h3>'+
