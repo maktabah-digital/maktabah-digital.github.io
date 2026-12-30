@@ -586,7 +586,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 
 <label>Teks Arab</label>
-<div class="format-toolbar">
+<div class="format-toolbar" onmousedown="event.preventDefault()">
   <button type="button" onclick="formatEditor('newArabic','bold')"><b>B</b></button>
   <button type="button" onclick="formatEditor('newArabic','italic')"><i>I</i></button>
   <button type="button" onclick="formatEditor('newArabic','underline')"><u>U</u></button>
@@ -599,7 +599,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <textarea id="newArabic" hidden></textarea>
 
 <label>Terjemahan</label>
-<div class="format-toolbar">
+<div class="format-toolbar" onmousedown="event.preventDefault()">
   <button type="button" onclick="formatEditor('newTranslation','bold')"><b>B</b></button>
   <button type="button" onclick="formatEditor('newTranslation','italic')"><i>I</i></button>
   <button type="button" onclick="formatEditor('newTranslation','underline')"><u>U</u></button>
@@ -612,7 +612,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <textarea id="newTranslation" hidden></textarea>
 
 <label>Penjelasan / Syarah</label>
-<div class="format-toolbar">
+<div class="format-toolbar" onmousedown="event.preventDefault()">
   <button type="button" onclick="formatEditor('newExplanation','bold')"><b>B</b></button>
   <button type="button" onclick="formatEditor('newExplanation','italic')"><i>I</i></button>
   <button type="button" onclick="formatEditor('newExplanation','underline')"><u>U</u></button>
