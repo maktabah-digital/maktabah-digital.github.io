@@ -1256,6 +1256,65 @@ async function openSubchapter(id){
 
 
 
+function renderFormattedText(html){
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(
+    html || '',
+    'text/html'
+  );
+
+  const allowedTags = [
+    'P','DIV','BR','B','STRONG','I','EM','U',
+    'UL','OL','LI','BLOCKQUOTE','H2','H3'
+  ];
+
+  function cleanNode(node){
+
+    if(node.nodeType === Node.TEXT_NODE){
+      return document.createTextNode(node.textContent);
+    }
+
+    if(node.nodeType !== Node.ELEMENT_NODE){
+      return document.createDocumentFragment();
+    }
+
+    const tag = node.tagName;
+    const fragment = document.createDocumentFragment();
+
+    if(!allowedTags.includes(tag)){
+      node.childNodes.forEach(child => {
+        fragment.appendChild(cleanNode(child));
+      });
+      return fragment;
+    }
+
+    const clean = document.createElement(tag.toLowerCase());
+
+    if(tag === 'DIV' || tag === 'P'){
+      const alignment = node.style.textAlign;
+
+      if(['left','right','center','justify'].includes(alignment)){
+        clean.style.textAlign = alignment;
+      }
+    }
+
+    node.childNodes.forEach(child => {
+      clean.appendChild(cleanNode(child));
+    });
+
+    return clean;
+  }
+
+  const result = document.createElement('div');
+
+  doc.body.childNodes.forEach(node => {
+    result.appendChild(cleanNode(node));
+  });
+
+  return result.innerHTML;
+}
+
 async function openMaterial(id){
   showPage('reader');
 
