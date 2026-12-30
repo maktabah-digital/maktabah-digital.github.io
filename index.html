@@ -2297,6 +2297,48 @@ async function editMaterial(id){
 
 
 
+// FUNGSI EDITOR PEMFORMATAN MATERI
+function formatEditor(id, command){
+
+  const editor = document.getElementById(id+'Editor');
+
+  if(!editor) return;
+
+  editor.focus();
+
+  document.execCommand(command, false, null);
+
+  syncEditor(id);
+}
+
+
+// MENYINKRONKAN EDITOR DENGAN KOLOM PENYIMPANAN
+function syncEditor(id){
+
+  const editor = document.getElementById(id+'Editor');
+  const textarea = document.getElementById(id);
+
+  if(editor && textarea){
+    textarea.value = editor.innerHTML;
+  }
+}
+
+
+// MEMUAT ISI KE EDITOR
+function setEditorContent(id, content){
+
+  const editor = document.getElementById(id+'Editor');
+  const textarea = document.getElementById(id);
+
+  if(editor){
+    editor.innerHTML = content || '';
+  }
+
+  if(textarea){
+    textarea.value = content || '';
+  }
+}
+
 async function addMaterial(){
   const chapterValue = val('selChapter');
   const subchapterValue = val('selSubchapter');
@@ -2313,16 +2355,18 @@ async function addMaterial(){
     msg('Judul materi harus diisi.');
     return;
   }
-
+syncEditor('newArabic');
+syncEditor('newTranslation');
+syncEditor('newExplanation');
   const materialData = {
     chapter_id: Number(chapterValue),
     subchapter_id: subchapterValue
       ? Number(subchapterValue)
       : null,
     title: materialTitle,
-    arabic_text: val('newArabic'),
-    translation: val('newTranslation'),
-    explanation: val('newExplanation'),
+    arabic_text: document.getElementById('newArabic').value,
+    translation: document.getElementById('newTranslation').value,
+    explanation: document.getElementById('newExplanation').value,
     source_url: val('newMaterialSourceUrl').trim(),
     is_published: isPublished
   };
