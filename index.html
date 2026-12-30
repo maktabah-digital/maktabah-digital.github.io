@@ -2269,14 +2269,11 @@ async function editMaterial(id){
   document.getElementById('newMaterialTitle').value =
     m.title || '';
 
-  document.getElementById('newArabic').value =
-    m.arabic_text || '';
+  setEditorContent('newArabic', m.arabic_text || '');
 
-  document.getElementById('newTranslation').value =
-    m.translation || '';
+  setEditorContent('newTranslation', m.translation || '');
 
-  document.getElementById('newExplanation').value =
-    m.explanation || '';
+  setEditorContent('newExplanation', m.explanation || '');
 
   document.getElementById('newMaterialSourceUrl').value =
     m.source_url || '';
