@@ -2549,9 +2549,9 @@ syncEditor('newExplanation');
   }
 
   document.getElementById('newMaterialTitle').value='';
-  document.getElementById('newArabic').value='';
-  document.getElementById('newTranslation').value='';
-  document.getElementById('newExplanation').value='';
+  setEditorContent('newArabic', '');
+  setEditorContent('newTranslation', '');
+  setEditorContent('newExplanation', '');
   document.getElementById('newMaterialSourceUrl').value='';
   document.getElementById('materialPublish').checked=false;
 
