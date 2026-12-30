@@ -584,14 +584,46 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <label>Judul materi</label>
 <input id="newMaterialTitle">
 
+
 <label>Teks Arab</label>
-<textarea id="newArabic" dir="rtl"></textarea>
+<div class="format-toolbar">
+  <button type="button" onclick="formatEditor('newArabic','bold')"><b>B</b></button>
+  <button type="button" onclick="formatEditor('newArabic','italic')"><i>I</i></button>
+  <button type="button" onclick="formatEditor('newArabic','underline')"><u>U</u></button>
+  <button type="button" onclick="formatEditor('newArabic','justifyRight')">⇥</button>
+  <button type="button" onclick="formatEditor('newArabic','justifyCenter')">≡</button>
+  <button type="button" onclick="formatEditor('newArabic','insertUnorderedList')">• Daftar</button>
+  <button type="button" onclick="formatEditor('newArabic','insertParagraph')">¶</button>
+</div>
+<div id="newArabicEditor" class="rich-editor" contenteditable="true" dir="rtl"></div>
+<textarea id="newArabic" hidden></textarea>
 
 <label>Terjemahan</label>
-<textarea id="newTranslation"></textarea>
+<div class="format-toolbar">
+  <button type="button" onclick="formatEditor('newTranslation','bold')"><b>B</b></button>
+  <button type="button" onclick="formatEditor('newTranslation','italic')"><i>I</i></button>
+  <button type="button" onclick="formatEditor('newTranslation','underline')"><u>U</u></button>
+  <button type="button" onclick="formatEditor('newTranslation','justifyLeft')">⇤</button>
+  <button type="button" onclick="formatEditor('newTranslation','justifyCenter')">≡</button>
+  <button type="button" onclick="formatEditor('newTranslation','insertUnorderedList')">• Daftar</button>
+  <button type="button" onclick="formatEditor('newTranslation','insertParagraph')">¶</button>
+</div>
+<div id="newTranslationEditor" class="rich-editor" contenteditable="true"></div>
+<textarea id="newTranslation" hidden></textarea>
 
 <label>Penjelasan / Syarah</label>
-<textarea id="newExplanation"></textarea>
+<div class="format-toolbar">
+  <button type="button" onclick="formatEditor('newExplanation','bold')"><b>B</b></button>
+  <button type="button" onclick="formatEditor('newExplanation','italic')"><i>I</i></button>
+  <button type="button" onclick="formatEditor('newExplanation','underline')"><u>U</u></button>
+  <button type="button" onclick="formatEditor('newExplanation','justifyLeft')">⇤</button>
+  <button type="button" onclick="formatEditor('newExplanation','justifyCenter')">≡</button>
+  <button type="button" onclick="formatEditor('newExplanation','insertOrderedList')">1. Daftar</button>
+  <button type="button" onclick="formatEditor('newExplanation','insertParagraph')">¶</button>
+</div>
+<div id="newExplanationEditor" class="rich-editor" contenteditable="true"></div>
+<textarea id="newExplanation" hidden></textarea>
+
 
 
 <label for="newMaterialSourceUrl">
