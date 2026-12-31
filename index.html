@@ -393,12 +393,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
     <input id="email" type="email" autocomplete="username">
 
     <label>Password</label>
-    <input id="password" type="password" autocomplete="current-password">
 
-    <button onclick="loginAdmin()">Masuk</button>
-    <p id="loginMsg" class="muted"></p>
-  </div>
-</section>
+<div style="display:flex; align-items:center; gap:8px;">
+  <input
+    id="password"
+    type="password"
+    autocomplete="current-password"
+    style="flex:1; min-width:0;"
+  >
+
+  <button
+    type="button"
+    onclick="toggleAdminPassword()"
+    style="padding:12px; min-width:48px;"
+    aria-label="Tampilkan atau sembunyikan password"
+  >👁️</button>
+</div>
+
+<button onclick="loginAdmin()">Masuk</button>
+<p id="loginMsg" class="muted"></p>
 
 <section id="memberAccess" class="hidden">
   <button class="secondary" onclick="showPage('home')">
