@@ -1595,6 +1595,12 @@ async function shareAnswer(){
 
 function section(t,v){return v?'<div class="card"><h3>'+t+'</h3><p>'+esc(v).replace(/\n/g,'<br>')+'</p></div>':''}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toggleAdminPassword(){
+  const password = document.getElementById('password');
+
+  password.type =
+    password.type === 'password' ? 'text' : 'password';
+  }
 async function loginAdmin(){
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
