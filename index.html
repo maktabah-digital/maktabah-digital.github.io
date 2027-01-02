@@ -1148,7 +1148,7 @@ async function openKalamDetail(id){
   list.innerHTML = '<p>Menghubungkan ke database...</p>';
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('pdf_books')
       .select('*')
       .order('sort_order', {ascending:true});
