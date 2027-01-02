@@ -1062,18 +1062,34 @@ async function openKalamDetail(id){
     </div>
   `).join('');
   }
-  function openPdfBook(id){
-  const book = document.querySelector(
-    `[data-pdf-id="${id}"]`
-  );
+  async function openPdfBook(id){
+  const { data, error } = await supabase
+    .from('pdf_books')
+    .select('*')
+    .eq('id', id)
+    .single();
 
-  if(!book) return;
+  if(error || !data){
+    alert('Kitab PDF gagal dibuka.');
+    return;
+  }
+
+  document.getElementById('pdfReaderTitle').textContent =
+    data.title;
+
+  document.getElementById('pdfFrame').src =
+    data.file_url;
+
+  showPage('pdfReader');
   }
 function showPage(id){
   document.querySelectorAll('main>section')
     .forEach(s=>s.classList.add('hidden'));
 
   document.getElementById(id).classList.remove('hidden');
+  if(id === 'pdfLibrary'){
+  loadPdfBooks();
+  }
 
   if(id==='books')loadBooks();
   if(id==='qa')loadCategories();
