@@ -267,6 +267,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 
 </section>
+  <!-- HALAMAN PEMBACA PDF -->
+<section id="pdfReader" class="hidden">
+
+  <button class="secondary"
+    onclick="showPage('pdfLibrary')"
+    style="margin-bottom:12px;">
+    ← Kembali ke Perpustakaan
+  </button>
+
+  <div class="card">
+    <h2 id="pdfReaderTitle">Pembaca PDF</h2>
+
+    <iframe
+      id="pdfFrame"
+      src=""
+      style="width:100%; height:75vh; border:0; border-radius:10px;"
+      allow="autoplay">
+    </iframe>
+  </div>
+
+</section>
 <!-- HALAMAN AKUN PENGGUNA -->
 <section id="account" class="hidden">
 
