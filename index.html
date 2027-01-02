@@ -1102,6 +1102,75 @@ async function openKalamDetail(id){
     </div>
   `).join('');
   }
+  async function addPdfBook(){
+
+  const title = document.getElementById('pdfTitle').value.trim();
+  const category = document.getElementById('pdfCategory').value.trim();
+  const description = document.getElementById('pdfDescription').value.trim();
+  const file_url = document.getElementById('pdfFileUrl').value.trim();
+  const is_published = document.getElementById('pdfPublish').checked;
+
+  if(!title || !file_url){
+    alert('Judul kitab dan link Google Drive wajib diisi.');
+    return;
+  }
+
+  const { error } = await supabase
+    .from('pdf_books')
+    .insert([{
+      title,
+      category,
+      description,
+      file_url,
+      is_published
+    }]);
+
+  if(error){
+    alert('Gagal menyimpan kitab PDF: ' + error.message);
+    return;
+  }
+
+  alert('Kitab PDF berhasil disimpan!');
+
+  document.getElementById('pdfTitle').value = '';
+  document.getElementById('pdfCategory').value = '';
+  document.getElementById('pdfDescription').value = '';
+  document.getElementById('pdfFileUrl').value = '';
+  document.getElementById('pdfPublish').checked = false;
+
+  loadAdminPdfBooks();
+  loadPdfBooks();
+  }
+  async function loadAdminPdfBooks(){
+
+  const list = document.getElementById('adminPdfBookList');
+
+  list.innerHTML = '<p>Memuat daftar kitab PDF...</p>';
+
+  const { data, error } = await supabase
+    .from('pdf_books')
+    .select('*')
+    .order('sort_order', {ascending:true});
+
+  if(error){
+    list.innerHTML = '<p>Gagal memuat daftar PDF.</p>';
+    console.error(error);
+    return;
+  }
+
+  if(!data || data.length === 0){
+    list.innerHTML = '<p>Belum ada kitab PDF.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(book => `
+    <div class="card" style="margin-bottom:12px;">
+      <strong>${book.title}</strong>
+      <p class="muted">${book.category || ''}</p>
+      <p>Status: ${book.is_published ? 'Terbit' : 'Draft'}</p>
+    </div>
+  `).join('');
+  }
   async function openPdfBook(id){
   const { data, error } = await supabase
     .from('pdf_books')
