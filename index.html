@@ -805,7 +805,44 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 
 </div>
+<!-- KELOLA PERPUSTAKAAN PDF -->
+<div id="managePdfBooks" class="hidden">
 
+  <div class="card">
+    <h3>📚 Tambah Kitab PDF</h3>
+
+    <label>Judul Kitab</label>
+    <input id="pdfTitle" placeholder="Masukkan judul kitab">
+
+    <label>Kategori</label>
+    <input id="pdfCategory" placeholder="Contoh: Aqidah">
+
+    <label>Deskripsi</label>
+    <textarea id="pdfDescription"
+      placeholder="Keterangan kitab..."></textarea>
+
+    <label>Link Google Drive</label>
+    <input id="pdfFileUrl"
+      placeholder="Tempel link Google Drive PDF">
+
+    <label>
+      <input id="pdfPublish" type="checkbox" style="width:auto">
+      Terbitkan untuk anggota
+    </label>
+
+    <button onclick="addPdfBook()">
+      Simpan Kitab PDF
+    </button>
+
+    <hr>
+
+    <h3>Daftar Kitab PDF</h3>
+    <div id="adminPdfBookList">
+      Memuat daftar kitab...
+    </div>
+  </div>
+
+</div>
  </div><div id="manageHadiths" class="hidden">
 
   <div class="card">
