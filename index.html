@@ -1857,6 +1857,8 @@ document.getElementById('manageKalam')
   
   document.getElementById('manageMembers')
     .classList.toggle('hidden',id!=='manageMembers');
+  document.getElementById('managePdfBooks')
+  ?.classList.toggle('hidden',id!=='managePdfBooks');
 
   if(id==='manageMembers'){
     loadAdminMembers();
