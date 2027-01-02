@@ -1006,6 +1006,48 @@ async function openKalamDetail(id){
     ? 'Nama Ulama: ' + data.author
     : '';
 }
+  async function loadPdfBooks(){
+  const list = document.getElementById('pdfBookList');
+
+  list.innerHTML = '<p class="muted">Memuat koleksi PDF...</p>';
+
+  const { data, error } = await supabase
+    .from('pdf_books')
+    .select('*')
+    .eq('is_published', true)
+    .order('sort_order', {ascending:true});
+
+  if(error){
+    list.innerHTML =
+      '<p class="muted">Gagal memuat koleksi PDF.</p>';
+    console.error(error);
+    return;
+  }
+
+  if(!data || data.length === 0){
+    list.innerHTML =
+      '<p class="muted">Belum ada kitab PDF.</p>';
+    return;
+  }
+
+  list.innerHTML = data.map(book => `
+    <div class="card" style="margin-bottom:12px;">
+      <h3>📖 ${book.title}</h3>
+      <p class="muted">${book.category || ''}</p>
+      <p>${book.description || ''}</p>
+      <button onclick="openPdfBook(${book.id})">
+        Baca Kitab
+      </button>
+    </div>
+  `).join('');
+  }
+  function openPdfBook(id){
+  const book = document.querySelector(
+    `[data-pdf-id="${id}"]`
+  );
+
+  if(!book) return;
+  }
 function showPage(id){
   document.querySelectorAll('main>section')
     .forEach(s=>s.classList.add('hidden'));
