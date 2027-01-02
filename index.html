@@ -1103,7 +1103,6 @@ async function openKalamDetail(id){
   `).join('');
   }
   async function addPdfBook(){
-
   const title = document.getElementById('pdfTitle').value.trim();
   const category = document.getElementById('pdfCategory').value.trim();
   const description = document.getElementById('pdfDescription').value.trim();
@@ -1115,22 +1114,41 @@ async function openKalamDetail(id){
     return;
   }
 
-  const { error } = await db
-    .from('pdf_books')
-    .insert([{
-      title,
-      category,
-      description,
-      file_url,
-      is_published
-    }]);
+  let result;
 
-  if(error){
-    alert('Gagal menyimpan kitab PDF: ' + error.message);
+  if(editingPdfBookId){
+    result = await db
+      .from('pdf_books')
+      .update({
+        title,
+        category,
+        description,
+        file_url,
+        is_published
+      })
+      .eq('id', editingPdfBookId);
+  } else {
+    result = await db
+      .from('pdf_books')
+      .insert([{
+        title,
+        category,
+        description,
+        file_url,
+        is_published
+      }]);
+  }
+
+  if(result.error){
+    alert('Gagal menyimpan kitab PDF: ' + result.error.message);
     return;
   }
 
-  alert('Kitab PDF berhasil disimpan!');
+  alert(editingPdfBookId
+    ? 'Kitab PDF berhasil diperbarui!'
+    : 'Kitab PDF berhasil ditambahkan!');
+
+  editingPdfBookId = null;
 
   document.getElementById('pdfTitle').value = '';
   document.getElementById('pdfCategory').value = '';
@@ -1141,6 +1159,62 @@ async function openKalamDetail(id){
   loadAdminPdfBooks();
   loadPdfBooks();
   }
+  let editingPdfBookId = null;
+  async function editPdfBook(id){
+
+  const { data, error } = await db
+    .from('pdf_books')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if(error || !data){
+    alert('Gagal mengambil data kitab PDF.');
+    return;
+  }
+
+  document.getElementById('pdfTitle').value = data.title || '';
+  document.getElementById('pdfCategory').value = data.category || '';
+  document.getElementById('pdfDescription').value = data.description || '';
+  document.getElementById('pdfFileUrl').value = data.file_url || '';
+  document.getElementById('pdfPublish').checked = data.is_published;
+
+  editingPdfBookId = data.id;
+
+  document.getElementById('pdfTitle').scrollIntoView({
+    behavior:'smooth',
+    block:'center'
+  });
+  }
+    async function deletePdfBook(id){
+  const yakin = confirm('Apakah Anda yakin ingin menghapus kitab PDF ini?');
+
+  if(!yakin) return;
+
+  const { error } = await db
+    .from('pdf_books')
+    .delete()
+    .eq('id', id);
+
+  if(error){
+    alert('Gagal menghapus kitab PDF: ' + error.message);
+    return;
+  }
+
+  alert('Kitab PDF berhasil dihapus!');
+
+  if(editingPdfBookId === id){
+    editingPdfBookId = null;
+    document.getElementById('pdfTitle').value = '';
+    document.getElementById('pdfCategory').value = '';
+    document.getElementById('pdfDescription').value = '';
+    document.getElementById('pdfFileUrl').value = '';
+    document.getElementById('pdfPublish').checked = false;
+  }
+
+  loadAdminPdfBooks();
+  loadPdfBooks();
+    }
   async function loadAdminPdfBooks(){
 
   const list = document.getElementById('adminPdfBookList');
