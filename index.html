@@ -1166,12 +1166,30 @@ async function openKalamDetail(id){
     }
 
     list.innerHTML = data.map(book => `
-      <div class="card" style="margin-bottom:12px;">
-        <strong>${book.title}</strong>
-        <p class="muted">${book.category || ''}</p>
-        <p>Status: ${book.is_published ? 'Terbit' : 'Draft'}</p>
-      </div>
-    `).join('');
+  <div class="card" style="margin-bottom:12px;">
+
+    <h3>${book.title}</h3>
+
+    <p class="muted">${book.category || ''}</p>
+
+    <p>Status: ${book.is_published ? 'Terbit' : 'Draft'}</p>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+      <button onclick="editPdfBook(${book.id})">
+        ✏️ Edit
+      </button>
+
+      <button
+        onclick="deletePdfBook(${book.id})"
+        style="background:#a83232;">
+        🗑️ Hapus
+      </button>
+
+    </div>
+
+  </div>
+`).join('');
 
   } catch(error) {
     list.innerHTML =
