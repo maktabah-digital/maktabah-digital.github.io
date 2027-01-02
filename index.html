@@ -1115,7 +1115,7 @@ async function openKalamDetail(id){
     return;
   }
 
-  const { error } = await supabase
+  const { error } = await db
     .from('pdf_books')
     .insert([{
       title,
