@@ -1145,32 +1145,40 @@ async function openKalamDetail(id){
 
   const list = document.getElementById('adminPdfBookList');
 
-  list.innerHTML = '<p>Memuat daftar kitab PDF...</p>';
+  list.innerHTML = '<p>Menghubungkan ke database...</p>';
 
-  const { data, error } = await supabase
-    .from('pdf_books')
-    .select('*')
-    .order('sort_order', {ascending:true});
+  try {
+    const { data, error } = await supabase
+      .from('pdf_books')
+      .select('*')
+      .order('sort_order', {ascending:true});
 
-  if(error){
-    list.innerHTML = '<p>Gagal memuat daftar PDF.</p>';
+    if(error){
+      list.innerHTML =
+        '<p>Gagal: ' + error.message + '</p>';
+      console.error(error);
+      return;
+    }
+
+    if(!data || data.length === 0){
+      list.innerHTML = '<p>Belum ada kitab PDF.</p>';
+      return;
+    }
+
+    list.innerHTML = data.map(book => `
+      <div class="card" style="margin-bottom:12px;">
+        <strong>${book.title}</strong>
+        <p class="muted">${book.category || ''}</p>
+        <p>Status: ${book.is_published ? 'Terbit' : 'Draft'}</p>
+      </div>
+    `).join('');
+
+  } catch(error) {
+    list.innerHTML =
+      '<p>Koneksi gagal: ' + error.message + '</p>';
     console.error(error);
-    return;
   }
-
-  if(!data || data.length === 0){
-    list.innerHTML = '<p>Belum ada kitab PDF.</p>';
-    return;
-  }
-
-  list.innerHTML = data.map(book => `
-    <div class="card" style="margin-bottom:12px;">
-      <strong>${book.title}</strong>
-      <p class="muted">${book.category || ''}</p>
-      <p>Status: ${book.is_published ? 'Terbit' : 'Draft'}</p>
-    </div>
-  `).join('');
-  }
+}
   async function openPdfBook(id){
   const { data, error } = await supabase
     .from('pdf_books')
